@@ -388,7 +388,7 @@ final class CustomComponentDiscovery implements DiscoveryInterface
         // Check for our custom attribute
         $customAttribute = null;
         foreach ($structure->attributes as $attribute) {
-            if ($attribute->name === CustomComponent::class) {
+            if ($attribute->class === CustomComponent::class) {
                 $customAttribute = $attribute;
                 break;
             }
@@ -400,7 +400,7 @@ final class CustomComponentDiscovery implements DiscoveryInterface
 
         // Collect the discovered class
         $this->getItems()->add($location, [
-            'class' => $structure->name,
+            'class' => $structure->getFcqn(),
             'attribute' => $customAttribute,
             'structure' => $structure,
         ]);
@@ -432,6 +432,8 @@ final class CustomComponentDiscovery implements DiscoveryInterface
 ```
 
 `discover()` takes three parameters, as `DiscoveryInterface` declares them: a class that leaves out the third one fails to load with a fatal error ("must be compatible with `DiscoveryInterface::discover()`"). `$reflectionCache` is an optional `ReflectionCacheInterface` that the engine passes to every discovery: ask it for the reflection of a class, its attributes or its methods instead of reflecting again, so that all the discoveries share the work. Ignore it if your discovery needs no reflection.
+
+Two properties of what Spatie hands to `discover()` are easy to get wrong: `$structure->name` is the short class name (use `$structure->getFcqn()` for the fully qualified one), and the entries of `$structure->attributes` carry the attribute's class name in `->class`.
 
 ### 2. Path-Aware Discovery Class
 
@@ -655,9 +657,9 @@ final class ComponentDiscovery implements DiscoveryInterface
         }
 
         foreach ($structure->attributes as $attribute) {
-            if ($attribute->name === Component::class) {
+            if ($attribute->class === Component::class) {
                 $this->getItems()->add($location, [
-                    'class' => $structure->name,
+                    'class' => $structure->getFcqn(),
                     'attribute' => $attribute,
                 ]);
                 break;
@@ -714,7 +716,7 @@ final class ServiceDiscovery implements DiscoveryInterface
 
         // Check if class implements PluginService
         if (in_array(PluginService::class, $structure->implements)) {
-            $this->getItems()->add($location, ['class' => $structure->name]);
+            $this->getItems()->add($location, ['class' => $structure->getFcqn()]);
         }
     }
 
@@ -765,6 +767,13 @@ $this->app->register(DiscoveryServiceProvider::class);
 
 2. **Convert Scout Classes to Discovery Classes**:
 ```php
+use Pollora\Discovery\Domain\Contracts\DiscoveryInterface;
+use Pollora\Discovery\Domain\Contracts\DiscoveryLocationInterface;
+use Pollora\Discovery\Domain\Contracts\ReflectionCacheInterface;
+use Pollora\Discovery\Domain\Services\IsDiscovery;
+use Spatie\StructureDiscoverer\Data\DiscoveredClass;
+use Spatie\StructureDiscoverer\Data\DiscoveredStructure;
+
 // Old Scout
 class MyScout extends AbstractPolloraScout
 {
@@ -783,7 +792,7 @@ class MyDiscovery implements DiscoveryInterface
     {
         if ($structure instanceof DiscoveredClass) {
             if (in_array(MyInterface::class, $structure->implements)) {
-                $this->getItems()->add($location, ['class' => $structure->name]);
+                $this->getItems()->add($location, ['class' => $structure->getFcqn()]);
             }
         }
     }
