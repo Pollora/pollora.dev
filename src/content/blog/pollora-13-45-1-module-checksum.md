@@ -21,7 +21,7 @@ You can meet this under the rate limit of the unauthenticated GitHub API, which 
 
 ## Downloads checked against a published checksum
 
-Attach a `module.sha256` asset to the GitHub release of a tag, and Pollora extracts the archive of that tag only if it matches. A release without the asset is installed as before, with a warning. It is not a signature: whoever controls the repository can publish a matching checksum, or remove it. None of the default templates publishes one yet. See [Modules](/advanced/modules/#verifying-the-download).
+Attach a `module.sha256` asset to the GitHub release of a tag, and Pollora extracts the archive of that tag only if it matches. A release without the asset is installed as before, with a warning. It is not a signature: whoever controls the repository can publish a matching checksum, or remove it. The default theme and plugin templates ([theme-default](https://github.com/Pollora/theme-default/releases), [plugin-default](https://github.com/Pollora/plugin-default/releases)) publish one on their releases. [module-default](https://github.com/Pollora/module-default) has no release, so `pollora:make:module` still warns. See [Modules](/advanced/modules/#verifying-the-download).
 
 ## Also fixed
 
