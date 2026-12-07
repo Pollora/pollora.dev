@@ -20,7 +20,7 @@
 		},
 		{
 			"name": "hornet", "title": "Hornet", "repo": "hornet", "category": "security", "included": false, "standalone": true,
-			"summary": "Security audit, hardening, file scan and alerts. It is not a firewall.",
+			"summary": "Security audit, hardening, file scan and alerts. It is not a firewall.", "docs": "/advanced/security/",
 			"features": ["Configuration audit shown in Site Health and WP-CLI", "Scan of core, plugin and theme files, known vulnerabilities", "Optional hardening, security headers, password and two-factor rules", "Alerts by mail, Slack, Teams, Discord, Telegram or PagerDuty"],
 			"concepts": { "security-audit": 3, "hacked": 3, "vulnerabilities": 3, "hardening": 3, "security-headers": 3, "alerts": 3, "two-factor": 2, "passwords": 3, "brute-force": 1, "user-enumeration": 1, "security": 3, "login-security": 1 }
 		},

@@ -46,6 +46,21 @@ for (const request of ['', 'je voudrais une newsletter', 'a booking calendar', '
 	test(`nothing for "${request}"`, () => assert.deepEqual(find(request), []));
 }
 
+// Words that look like a term and mean something else: these must not be suggested at all
+const unwanted = {
+	'my users are blocked': ['block-bindings', 'metabox'],
+	'créer une commande WP-CLI': ['woocommerce'],
+	'ajouter un champ au profil utilisateur': ['debugbar'],
+	'automatically translate my theme': ['abilities'],
+	'migration de site': ['metabox-bridge'],
+};
+
+for (const [request, rejected] of Object.entries(unwanted)) {
+	test(`no ${rejected.join(', ')} for "${request}"`, () => {
+		assert.deepEqual(find(request).map((m) => m.entry.name).filter((name) => rejected.includes(name)), []);
+	});
+}
+
 test('every concept a package weighs exists, and every concept is used', () => {
 	const used = new Set(packages.flatMap((p) => Object.keys(p.concepts)));
 	assert.deepEqual([...used].filter((id) => !concepts[id]), []);
