@@ -228,6 +228,12 @@
 			"concepts": { "wp-arguments": 3 }
 		},
 		{
+			"name": "meiliscout", "title": "MeiliScout", "repo": "MeiliScout", "category": "performance", "included": false, "standalone": true,
+			"summary": "Site search, filterable listings and suggestions served by Meilisearch.",
+			"features": ["WP_Query and get_terms() answered by Meilisearch", "Search field with suggestions as you type", "Filterable listings in blocks or PHP", "Needs a Meilisearch server"],
+			"concepts": { "site-search": 3, "search-suggestions": 3, "faceted-filters": 3, "performance": 1, "database-load": 1 }
+		},
+		{
 			"name": "debugbar", "title": "Debugbar", "repo": "debugbar", "category": "tooling", "included": false, "standalone": false, "dev": true,
 			"summary": "WordPress and Pollora inside Laravel Debugbar.",
 			"features": ["SQL queries, hooks and template hierarchy", "HTTP calls, cache hits and timeline"],

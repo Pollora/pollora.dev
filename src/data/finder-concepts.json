@@ -75,5 +75,8 @@
 	"blade": { "label": "Blade templates", "terms": ["blade"] },
 	"laravel": { "label": "Laravel with WordPress", "terms": ["laravel with wordpress", "wordpress with laravel", "laravel avec wordpress", "wordpress avec laravel", "laravel inside", "mvc"] },
 	"modules": { "label": "modular code", "terms": ["module*", "modular", "organise code", "organiser le code"] },
-	"new-project": { "label": "starting a new project", "terms": ["new project", "nouveau projet", "create project", "creer un projet", "start a site", "demarrer un projet", "demarrer un site", "bootstrap project", "install pollora", "installer pollora", "scaffold*", "ddev"] }
+	"new-project": { "label": "starting a new project", "terms": ["new project", "nouveau projet", "create project", "creer un projet", "start a site", "demarrer un projet", "demarrer un site", "bootstrap project", "install pollora", "installer pollora", "scaffold*", "ddev"] },
+	"site-search": { "label": "site search", "terms": ["site search", "search engine for my site", "internal search", "search results", "better search", "wordpress search", "meilisearch", "moteur de recherche", "recherche interne", "recherche du site", "recherche wordpress", "resultats de recherche", "typo tolerant"] },
+	"search-suggestions": { "label": "search suggestions", "terms": ["autocomplet*", "auto complet*", "autosuggest*", "search suggestion*", "search as you type", "instant search", "suggestions de recherche", "recherche instantanee", "recherche predictive"] },
+	"faceted-filters": { "label": "filterable listings", "terms": ["facet*", "faceted search", "filterable listing*", "filter listing*", "search filters", "filtres a facettes", "filtres de recherche", "listing filtrable", "liste filtrable"] }
 }
