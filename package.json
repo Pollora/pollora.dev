@@ -8,6 +8,8 @@
     "sync-docs": "bash scripts/sync-docs.sh",
     "release": "node scripts/release.mjs",
     "check-release": "node scripts/release.mjs --check",
+    "test:finder": "node --test scripts/finder.test.mjs",
+    "check-packages": "node scripts/check-packages.mjs",
     "prebuild": "node scripts/release.mjs --check",
     "build": "astro build",
     "postbuild": "node scripts/check-csp.mjs",

@@ -1,0 +1,245 @@
+{
+	"categories": {
+		"security": "Security and access",
+		"performance": "Performance",
+		"content": "Content model",
+		"media": "Media and editor",
+		"api": "APIs and headless",
+		"ai": "AI",
+		"shop": "E-commerce and third-party plugins",
+		"code": "WordPress as code",
+		"tooling": "Developer tools"
+	},
+	"packages": [
+		{
+			"name": "framework", "title": "Framework", "repo": "framework", "category": "code", "included": true, "standalone": false,
+			"summary": "WordPress running inside Laravel: Laravel routing, controllers, Blade and Eloquent.",
+			"features": ["Route::wp() on WordPress conditional tags", "Blade themes with Vite", "Modules, Artisan generators and pollora:doctor"],
+			"docs": "/why/",
+			"concepts": { "routing": 3, "blade": 3, "laravel": 3, "modules": 3, "theme": 2, "eloquent": 1, "blocks": 1, "new-project": 1, "diagnostics": 1 }
+		},
+		{
+			"name": "hornet", "title": "Hornet", "repo": "hornet", "category": "security", "included": false, "standalone": true,
+			"summary": "Security audit, hardening, file scan and alerts. It is not a firewall.", "docs": "/advanced/security/",
+			"features": ["Configuration audit shown in Site Health and WP-CLI", "Scan of core, plugin and theme files, known vulnerabilities", "Optional hardening, security headers, password and two-factor rules", "Alerts by mail, Slack, Teams, Discord, Telegram or PagerDuty"],
+			"concepts": { "security-audit": 3, "hacked": 3, "vulnerabilities": 3, "hardening": 3, "security-headers": 3, "alerts": 3, "two-factor": 2, "passwords": 3, "brute-force": 1, "user-enumeration": 1, "security": 3, "login-security": 1 }
+		},
+		{
+			"name": "portcullis", "title": "Portcullis", "repo": "portcullis", "category": "security", "included": false, "standalone": true,
+			"summary": "Protects the WordPress login: secret URL, brute-force lockouts, no account enumeration.",
+			"features": ["Login served from a secret URL", "404 on wp-login.php and wp-admin", "Lockouts on the login screen, XML-RPC and application passwords"],
+			"concepts": { "login-security": 3, "hide-login": 3, "brute-force": 3, "user-enumeration": 3, "security": 2, "hacked": 1 }
+		},
+		{
+			"name": "roles", "title": "Roles", "repo": "roles", "category": "security", "included": true, "standalone": true,
+			"summary": "Roles and capabilities declared in code.",
+			"features": ["#[Role] classes or a fluent API", "Adjust existing roles", "Post type and taxonomy capabilities"],
+			"docs": "/advanced/roles-capabilities/",
+			"concepts": { "roles": 3, "post-types": 1 }
+		},
+		{
+			"name": "object-cache", "aliases": ["redis"], "title": "Object Cache", "repo": "object-cache", "category": "performance", "included": true, "standalone": true,
+			"summary": "A persistent Redis object cache for WordPress. Early release.",
+			"features": ["object-cache.php drop-in", "The site keeps running if Redis stops answering", "WP-CLI and Artisan commands"],
+			"docs": "/advanced/object-cache/",
+			"concepts": { "performance": 3, "redis": 3, "cache": 3, "database-load": 3 }
+		},
+		{
+			"name": "wp-rocket", "aliases": ["wp rocket"], "title": "WP Rocket", "repo": "wp-rocket", "category": "performance", "included": false, "standalone": false,
+			"summary": "Makes the WP Rocket plugin fit a Pollora project. It does not replace the plugin.",
+			"features": ["No .htaccess written unless you ask", "No WP_CACHE edit unless you ask"],
+			"docs": "/advanced/wp-rocket/",
+			"concepts": { "wp-rocket": 3, "cache": 1, "performance": 1 }
+		},
+		{
+			"name": "entity", "aliases": ["custom post type"], "title": "Entity", "repo": "WordPressEntity", "category": "content", "included": true, "standalone": true,
+			"summary": "Custom post types and taxonomies with a fluent, typed API.",
+			"features": ["One method per option", "Generated labels", "Admin columns and filters"],
+			"docs": "/content/post-types/",
+			"concepts": { "post-types": 3, "taxonomies": 3, "admin-columns": 2 }
+		},
+		{
+			"name": "attributes", "title": "Attributes", "repo": "attributes", "category": "code", "included": true, "standalone": true,
+			"summary": "PHP attributes that declare post types, taxonomies, hooks, REST routes, meta, roles and schedules.",
+			"features": ["#[PostType], #[Taxonomy], #[Action], #[Filter]", "Declarations only, no framework required"],
+			"docs": "/core-concepts/auto-discovery/",
+			"concepts": { "attributes": 3, "post-types": 2, "taxonomies": 2 }
+		},
+		{
+			"name": "meta", "title": "Meta", "repo": "meta", "category": "content", "included": true, "standalone": true,
+			"summary": "Typed WordPress meta declared with attributes.",
+			"features": ["Typed reads and writes, enums and objects", "Validation rules", "register_meta() and REST schema for you"],
+			"docs": "/content/typed-meta/",
+			"concepts": { "custom-fields": 3, "validation": 1 }
+		},
+		{
+			"name": "option", "title": "Option", "repo": "option", "category": "content", "included": true, "standalone": true,
+			"summary": "A validated wrapper around the WordPress options API.",
+			"features": ["Key and value validation", "Create or update in one call"],
+			"docs": "/content/options/",
+			"concepts": { "site-options": 3 }
+		},
+		{
+			"name": "query", "title": "Query", "repo": "Query", "category": "content", "included": true, "standalone": true,
+			"summary": "WP_Query and the other WordPress queries, written as fluent calls.",
+			"features": ["Tax, meta and date sub-queries without nested arrays", "Posts, terms, users, comments and sites"],
+			"docs": "/advanced/query/",
+			"concepts": { "queries": 3 }
+		},
+		{
+			"name": "colt", "title": "Colt", "repo": "colt", "category": "content", "included": true, "standalone": true,
+			"summary": "Eloquent models over the WordPress database, a maintained fork of Corcel.",
+			"features": ["Posts, meta, terms, menus, options and users", "Works without loading WordPress"],
+			"docs": "/advanced/colt/",
+			"concepts": { "eloquent": 3, "external-app": 3, "queries": 1, "laravel": 1 }
+		},
+		{
+			"name": "media", "title": "Media", "repo": "media", "category": "media", "included": true, "standalone": true,
+			"summary": "The WordPress media library on S3, R2, Scaleway or any Flysystem disk.",
+			"features": ["Uploads and public URLs from a disk or CDN", "Private media with signed URLs", "Image sizes, on demand or by an image service"],
+			"docs": "/advanced/media/",
+			"concepts": { "cloud-storage": 3, "images": 3, "private-files": 3, "uploads": 3, "cdn": 3 }
+		},
+		{
+			"name": "block-bindings", "title": "Block Bindings", "repo": "block-bindings", "category": "media", "included": true, "standalone": true,
+			"summary": "WordPress Block Bindings declared with attributes.",
+			"features": ["A class is a source, a method is a field", "Preview in the block editor", "Meta and options sources ready to bind"],
+			"docs": "/blocks/block-bindings/",
+			"concepts": { "block-bindings": 3, "blocks": 2, "custom-fields": 1 }
+		},
+		{
+			"name": "assets", "title": "Assets", "repo": "assets", "category": "media", "included": true, "standalone": true,
+			"summary": "Scripts, styles and Vite builds for WordPress.",
+			"features": ["Fluent enqueue", "Vite manifest and dev server with hot reload", "Per theme, plugin or module"],
+			"docs": "/theming/assets-vite/",
+			"concepts": { "assets": 3, "theme": 1 }
+		},
+		{
+			"name": "headless", "aliases": ["next js", "nextjs", "nuxt"], "title": "Headless", "repo": "headless", "category": "api", "included": false, "standalone": true,
+			"summary": "WordPress as a headless CMS for Next.js, Nuxt, Astro or any front end.",
+			"features": ["Public front locked, API secured and cached", "Draft preview and revalidation", "API tokens, CORS, redirects, SEO metadata and blocks as JSON"],
+			"concepts": { "headless": 3, "api-tokens": 3, "cors": 3, "preview": 3, "graphql": 3, "rest-api": 1 }
+		},
+		{
+			"name": "wp-rest", "title": "WP REST", "repo": "wp-rest", "category": "api", "included": true, "standalone": true,
+			"summary": "Your own REST API routes as controller classes with attributes.",
+			"features": ["#[WpRestRoute] and #[Method]", "Permission classes, closed by default"],
+			"docs": "/advanced/rest-api/",
+			"concepts": { "rest-api": 3 }
+		},
+		{
+			"name": "ajax", "title": "Ajax", "repo": "ajax", "category": "api", "included": true, "standalone": true,
+			"summary": "admin-ajax.php handlers with safe defaults.",
+			"features": ["Logged-in users only unless you say otherwise", "Nonce checked before your code runs"],
+			"docs": "/advanced/ajax/",
+			"concepts": { "ajax": 3 }
+		},
+		{
+			"name": "ai-visibility", "title": "AI Visibility", "repo": "AiVisibility", "category": "ai", "included": false, "standalone": true,
+			"summary": "Makes a site readable by AI engines and AI search.",
+			"features": ["/llms.txt and a Markdown version of each page", "AI crawler rules in robots.txt", "Identity files under /.well-known/"],
+			"concepts": { "ai-search": 3 }
+		},
+		{
+			"name": "mcp-connector", "aliases": ["mcp", "claude"], "title": "MCP Connector", "repo": "McpConnector", "category": "ai", "included": false, "standalone": true,
+			"summary": "Lets an AI assistant such as Claude manage your content through MCP.",
+			"features": ["Posts, media and menus as MCP tools", "Built-in OAuth 2.1 provider", "Never beyond the user's WordPress permissions"],
+			"concepts": { "ai-assistant": 3, "mcp": 3, "ai": 2 }
+		},
+		{
+			"name": "abilities", "title": "Abilities", "repo": "abilities", "category": "ai", "included": true, "standalone": true,
+			"summary": "Declare abilities that AI agents and automation tools can discover and call.",
+			"features": ["Fluent API over the WordPress Abilities API", "Input schemas and permissions"],
+			"docs": "/advanced/abilities/",
+			"concepts": { "abilities": 3, "automation": 2, "mcp": 1, "ai": 1 }
+		},
+		{
+			"name": "nectar", "title": "Nectar", "repo": "nectar", "category": "ai", "included": false, "standalone": false, "dev": true,
+			"summary": "Gives AI coding agents the context to write correct Pollora code.",
+			"features": ["Guidelines and agent skills on Laravel Boost", "MCP tools that read your live project"],
+			"docs": "/nectar/overview/",
+			"concepts": { "coding-agent": 3, "ai": 2, "mcp": 1 }
+		},
+		{
+			"name": "woocommerce", "aliases": ["woo commerce"], "title": "WooCommerce", "repo": "woocommerce", "category": "shop", "included": false, "standalone": false,
+			"summary": "WooCommerce in a Pollora project: Blade templates, routes and Laravel events.",
+			"features": ["Shop templates in Blade", "Route::wp('shop') and Route::wp('product')", "Orders and taxes as Laravel events"],
+			"docs": "/advanced/woocommerce/",
+			"concepts": { "ecommerce": 3 }
+		},
+		{
+			"name": "metabox", "aliases": ["meta box"], "title": "Meta Box", "repo": "metabox", "category": "shop", "included": false, "standalone": true,
+			"summary": "Declare Meta Box fields, blocks and settings pages with a fluent API. Needs the Meta Box plugin.",
+			"features": ["Typed field classes", "Gutenberg blocks and settings pages"],
+			"concepts": { "meta-box-plugin": 3, "custom-fields": 2, "settings-page": 3, "blocks": 1 }
+		},
+		{
+			"name": "metabox-bridge", "title": "Meta Box Bridge", "repo": "metabox-bridge", "category": "shop", "included": false, "standalone": false,
+			"summary": "Meta Box custom tables as Laravel migrations and Eloquent models.",
+			"features": ["Migrations for MB Custom Table", "Eloquent models", "Discovery of field groups and blocks"],
+			"concepts": { "custom-tables": 3, "meta-box-plugin": 2, "eloquent": 1 }
+		},
+		{
+			"name": "hook", "title": "Hook", "repo": "hook", "category": "code", "included": true, "standalone": true,
+			"summary": "Actions and filters with class callbacks and reliable removal.",
+			"features": ["Argument count detected", "Remove hooks added by core or plugins"],
+			"docs": "/hooks/actions-filters/",
+			"concepts": { "hooks": 3 }
+		},
+		{
+			"name": "schedule", "title": "Schedule", "repo": "schedule", "category": "code", "included": true, "standalone": true,
+			"summary": "Recurring and deferred tasks, on WP-Cron or Action Scheduler.",
+			"features": ["#[Schedule] attribute or fluent API", "Action Scheduler driver"],
+			"docs": "/advanced/scheduling/",
+			"concepts": { "scheduled-tasks": 3, "automation": 1 }
+		},
+		{
+			"name": "wp-cli", "title": "WP-CLI", "repo": "wp-cli", "category": "code", "included": true, "standalone": true,
+			"summary": "WP-CLI commands written as classes with attributes.",
+			"features": ["Subcommands from methods", "Synopsis and conditions as attributes"],
+			"docs": "/advanced/wp-cli/",
+			"concepts": { "cli-commands": 3 }
+		},
+		{
+			"name": "discovery", "title": "Discovery", "repo": "discovery", "category": "code", "included": true, "standalone": true,
+			"summary": "Finds the classes that carry attributes and registers them.",
+			"features": ["Cached scans", "Your own discoveries"],
+			"docs": "/core-concepts/auto-discovery/",
+			"concepts": { "discovery": 3 }
+		},
+		{
+			"name": "i18n", "title": "i18n", "repo": "i18n", "category": "code", "included": true, "standalone": true,
+			"summary": "Translate the labels of PHP attributes and build .pot, .po and .mo files. Early release.",
+			"features": ["String extraction without Laravel", "Compiles catalogues for WordPress"],
+			"docs": "/core-concepts/translations/",
+			"concepts": { "translation": 3 }
+		},
+		{
+			"name": "helper-overrider", "title": "Helper Overrider", "repo": "Helper-Overrider", "category": "code", "included": true, "standalone": false,
+			"summary": "One __() that serves both Laravel and WordPress translations.",
+			"features": ["Theme and plugin text domains", "Laravel keys with placeholders"],
+			"docs": "/core-concepts/translations/",
+			"concepts": { "translation": 2 }
+		},
+		{
+			"name": "wordpress-args", "title": "WordPress Arguments", "repo": "WordPressArguments", "category": "code", "included": true, "standalone": true,
+			"summary": "Turns an object into the argument array WordPress functions expect.",
+			"features": ["Properties become snake_case keys", "For package authors"],
+			"concepts": { "wp-arguments": 3 }
+		},
+		{
+			"name": "debugbar", "title": "Debugbar", "repo": "debugbar", "category": "tooling", "included": false, "standalone": false, "dev": true,
+			"summary": "WordPress and Pollora inside Laravel Debugbar.",
+			"features": ["SQL queries, hooks and template hierarchy", "HTTP calls, cache hits and timeline"],
+			"docs": "/advanced/debugging/",
+			"concepts": { "debugging": 3, "diagnostics": 2, "database-load": 1, "performance": 1 }
+		},
+		{
+			"name": "cli", "title": "CLI", "repo": "cli", "category": "tooling", "included": false, "standalone": false, "global": true,
+			"summary": "Creates a new Pollora project in one command.",
+			"features": ["pollora new my-site", "Optional DDEV environment"],
+			"docs": "/getting-started/installation/",
+			"concepts": { "new-project": 3 }
+		}
+	]
+}

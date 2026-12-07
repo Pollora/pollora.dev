@@ -1,0 +1,253 @@
+---
+// Pollora Package Finder: describe a need, get the packages that answer it, then the whole catalogue.
+// Everything runs in the browser (src/lib/finder.ts): what is typed is never sent, and is kept out
+// of the URL, which analytics would record.
+// The catalogue is src/data/packages.json: only released packages; "included" mirrors what
+// pollora/framework requires (npm run check-packages).
+import SiteLayout from '../layouts/SiteLayout.astro';
+import catalogue from '../data/packages.json';
+import emptyMascot from '../assets/mascot-documentation.svg';
+
+type Package = {
+	name: string; title: string; repo: string; category: string; included: boolean; standalone: boolean;
+	summary: string; features: string[]; docs?: string; dev?: boolean; global?: boolean;
+};
+
+const packages = catalogue.packages as Package[];
+const groups = Object.entries(catalogue.categories).map(([id, label]) => ({ id, label, items: packages.filter((p) => p.category === id) }));
+const install = (p: Package) => `composer ${p.global ? 'global ' : ''}require ${p.dev ? '--dev ' : ''}pollora/${p.name}`;
+
+const examples = [
+	'Block brute force on my login page',
+	'My site is slow',
+	'Store uploads on S3',
+	'Next.js front end',
+	'Run a task every night',
+	'Let Claude manage my content',
+];
+
+// One colour and one icon per category (24px outline paths)
+const looks: Record<string, { color: string; icon: string }> = {
+	security: { color: '#fb196d', icon: 'M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6zM9 12l2 2 4-4' },
+	performance: { color: '#ff8c12', icon: 'M13 2L4 14h7l-1 8 9-12h-7z' },
+	content: { color: '#7c5cfc', icon: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5' },
+	media: { color: '#0ea5a0', icon: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01' },
+	api: { color: '#2f7cf6', icon: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16' },
+	ai: { color: '#b845e0', icon: 'M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4' },
+	shop: { color: '#e8590c', icon: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2' },
+	code: { color: '#d9267a', icon: 'M8 4c-3 0 0 7-4 8 4 1 1 8 4 8M16 4c3 0 0 7 4 8-4 1-1 8-4 8' },
+	tooling: { color: '#5b6b8c', icon: 'M14 6a4 4 0 00-5 5l-6 6 4 4 6-6a4 4 0 005-5l-3 3-3-1-1-3z' },
+};
+const title = 'Pollora Package Finder';
+const description = 'Describe what you need and find the Pollora package that does it: security, cache, media, headless, AI, content model and more.';
+---
+
+<SiteLayout title={`${title} | Pollora`} description={description} darkHero>
+	<main>
+		<header class="pf-hero relative bg-code-bg px-6 pt-28 pb-16 text-center text-white" data-nav-dark>
+			<div class="mx-auto max-w-3xl">
+				<h1 class="font-display text-4xl font-bold tracking-tight text-balance sm:text-6xl">
+					Pollora Package <span class="text-gradient">Finder</span>
+				</h1>
+				<p class="mx-auto mt-4 max-w-xl text-lg text-white/75">Tell us what you want to build or fix. We’ll point you to the right package.</p>
+
+				<form id="pf-form" role="search" class="pf-search mt-10 rounded-3xl p-[2px] sm:rounded-full">
+					<div class="flex flex-col gap-2 rounded-[calc(1.5rem-2px)] bg-white p-2 sm:flex-row sm:rounded-full">
+						<label for="pf-q" class="sr-only">What do you need?</label>
+						<input id="pf-q" type="search" maxlength="500" autocomplete="off" placeholder="I want to hide wp-admin from bots…"
+							class="min-w-0 flex-1 rounded-full bg-transparent px-5 py-3 text-lg text-ink placeholder:text-muted focus:outline-none" />
+						<button type="submit" class="bg-gradient-pollora cursor-pointer rounded-full px-7 py-3 font-semibold text-white transition-transform hover:scale-[1.03]">Find packages</button>
+					</div>
+				</form>
+
+				<ul class="mt-6 flex flex-wrap justify-center gap-2" aria-label="Examples">
+					{examples.map((example) => (
+						<li><button type="button" data-example class="cursor-pointer rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-sm text-white/85 transition-colors hover:border-pollora-orange hover:bg-white/10">{example}</button></li>
+					))}
+				</ul>
+				<p class="mt-5 text-sm text-white/60">It all happens in your browser: nothing you type is sent anywhere.</p>
+			</div>
+		</header>
+
+		<section id="pf-results" class="mx-auto max-w-6xl scroll-mt-24 px-6" aria-live="polite">
+			<p id="pf-gap" class="mt-14 rounded-2xl border border-pollora-orange/40 bg-pollora-orange/10 px-5 py-4 font-medium" hidden></p>
+			<h2 id="pf-count" class="mt-14 font-display text-3xl font-bold tracking-tight" hidden></h2>
+			<ol id="pf-list" class="pf-list mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3"></ol>
+			<div id="pf-none" class="mt-14 flex flex-col items-center gap-3 text-center" hidden>
+				<img src={emptyMascot.src} alt="" width="160" height="150" loading="lazy" class="w-36" />
+				<p class="font-display text-xl font-bold">No package for that yet</p>
+				<p class="text-ink-2">Try other words, browse the list below, or read the <a class="underline underline-offset-4" href="/getting-started/installation/">documentation</a>.</p>
+			</div>
+		</section>
+
+		<section class="mx-auto max-w-6xl px-6 pt-16 pb-24" aria-labelledby="pf-all-title">
+			<div class="flex flex-wrap items-center justify-between gap-4">
+				<h2 id="pf-all-title" class="font-display text-3xl font-bold tracking-tight">All <span class="text-gradient">{packages.length}</span> packages</h2>
+				<div class="flex flex-wrap gap-1 rounded-3xl bg-paper-3 p-1" role="group" aria-label="Filter packages">
+					{[['all', 'All'], ['included', 'Included in Pollora'], ['optional', 'Optional'], ['standalone', 'Runs without Pollora']].map(([id, label]) => (
+						<button type="button" data-filter={id} aria-pressed={id === 'all' ? 'true' : 'false'} class="cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium aria-pressed:bg-ink aria-pressed:text-paper">{label}</button>
+					))}
+				</div>
+			</div>
+
+			{groups.map((group) => (
+				<div data-group style={`--cat: ${looks[group.id].color}`}>
+					<h3 class="mt-12 mb-5 flex items-center gap-3 font-display text-xl font-bold">
+						<span class="pf-icon">
+							<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={looks[group.id].icon} /></svg>
+						</span>
+						{group.label}
+					</h3>
+					<ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+						{group.items.map((p) => (
+							<li class="pf-card flex min-w-0 scroll-mt-24 flex-col gap-3 rounded-2xl p-6" id={`package-${p.name}`} data-card data-kind={p.included ? 'included' : 'optional'} data-standalone={p.standalone || undefined} style={`--cat: ${looks[group.id].color}`}>
+								<div class="flex items-start gap-3">
+									<span class="pf-icon">
+										<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={looks[group.id].icon} /></svg>
+									</span>
+									<div class="min-w-0">
+										<h4 class="font-display text-xl font-bold leading-tight break-words">{p.title}</h4>
+										<div class="mt-1 flex flex-wrap gap-1.5 text-xs font-semibold">
+											<span class:list={['rounded-full px-2.5 py-0.5 whitespace-nowrap', p.included ? 'bg-pollora-teal/20 text-[#0b655c]' : 'bg-pollora-orange/20 text-[#8a4300]']}>{p.included ? 'Included' : 'Optional'}</span>
+											{p.standalone && <span class="rounded-full bg-ink px-2.5 py-0.5 whitespace-nowrap text-paper">Runs without Pollora</span>}
+										</div>
+									</div>
+								</div>
+								<p class="leading-relaxed">{p.summary}</p>
+								<ul class="pf-features space-y-1.5 text-sm text-ink-2">{p.features.map((f) => <li>{f}</li>)}</ul>
+
+								<div class="mt-auto space-y-2 pt-2">
+									{p.included && <p class="rounded-xl bg-pollora-teal/10 px-3 py-2.5 text-sm text-[#0b655c]">✓ Ready to use in every Pollora project</p>}
+									{p.included && p.standalone && <p class="text-xs font-semibold text-ink-2">Without Pollora:</p>}
+									{(!p.included || p.standalone) && (
+										<div class="flex items-center gap-2 rounded-xl bg-code-bg py-1.5 pr-1.5 pl-3 text-white">
+											<code class="min-w-0 flex-1 py-1 font-code text-xs leading-relaxed">{install(p).replace(`pollora/${p.name}`, '')}<span class="inline-block">pollora/{p.name}</span></code>
+											<button type="button" data-copy={install(p)} aria-label={`Copy the install command of ${p.title}`} class="cursor-pointer rounded-lg bg-white/10 px-2.5 py-1 text-xs font-semibold hover:bg-white/20">Copy</button>
+										</div>
+									)}
+								</div>
+								<p class="flex gap-5 text-sm font-semibold">
+									{p.docs && <a class="pf-link" href={p.docs}>Docs →<span class="sr-only"> for {p.title}</span></a>}
+									<a class="pf-link" href={`https://github.com/Pollora/${p.repo}`} rel="noopener">GitHub →<span class="sr-only"> {p.title}</span></a>
+								</p>
+							</li>
+						))}
+					</ul>
+				</div>
+			))}
+		</section>
+	</main>
+</SiteLayout>
+
+<script>
+	import catalogue from '../data/packages.json';
+	import concepts from '../data/finder-concepts.json';
+	import language from '../data/finder-language.json';
+	import { createFinder } from '../lib/finder';
+
+	type Package = (typeof catalogue.packages)[number];
+	const find = createFinder<Package & { concepts: Record<string, number> }>(catalogue.packages as never, concepts, language);
+
+	const form = document.querySelector<HTMLFormElement>('#pf-form')!;
+	const input = document.querySelector<HTMLInputElement>('#pf-q')!;
+	const list = document.querySelector<HTMLOListElement>('#pf-list')!;
+	const count = document.querySelector<HTMLElement>('#pf-count')!;
+	const none = document.querySelector<HTMLElement>('#pf-none')!;
+
+	const gap = document.querySelector<HTMLElement>('#pf-gap')!;
+	const results = document.querySelector<HTMLElement>('#pf-results')!;
+
+	// A result is the catalogue card, copied; the first one is flagged as the best match
+	function show() {
+		const text = input.value.trim();
+		const { matches, uncovered, sure } = find(text);
+		list.replaceChildren(
+			...matches.map(({ entry }, i) => {
+				const card = document.getElementById(`package-${entry.name}`)!.cloneNode(true) as HTMLElement;
+				card.removeAttribute('id');
+				card.hidden = false;
+				card.style.setProperty('--i', String(i));
+				if (i === 0 && sure) card.classList.add('is-best');
+				return card;
+			}),
+		);
+		count.hidden = !matches.length;
+		count.textContent = !sure ? 'You might be looking for' : matches.length === 1 ? 'We found your package' : `${matches.length} packages for you`;
+		gap.hidden = !uncovered.length;
+		gap.textContent = `No Pollora package covers ${uncovered.join(' or ')}.`;
+		none.hidden = !(text.length > 2 && !matches.length && !uncovered.length);
+	}
+
+	// Asked on purpose (button, Enter, example): bring the answer into view
+	function search() {
+		show();
+		if (list.children.length || !none.hidden || !gap.hidden) results.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+	}
+
+	// One listener for every Copy button, those of the copied cards included
+	document.addEventListener('click', async (event) => {
+		const button = (event.target as Element).closest<HTMLButtonElement>('[data-copy]');
+		if (!button) return;
+		await navigator.clipboard.writeText(button.dataset.copy!);
+		button.textContent = 'Copied ✓';
+		window.setTimeout(() => (button.textContent = 'Copy'), 1500);
+	});
+
+	let timer: number | undefined;
+	input.addEventListener('input', () => {
+		clearTimeout(timer);
+		timer = window.setTimeout(show, 250);
+	});
+	form.addEventListener('submit', (event) => {
+		event.preventDefault();
+		search();
+	});
+	document.querySelectorAll<HTMLButtonElement>('[data-example]').forEach((button) =>
+		button.addEventListener('click', () => {
+			input.value = button.textContent!.trim();
+			search();
+		}),
+	);
+
+	const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+	filters.forEach((button) =>
+		button.addEventListener('click', () => {
+			const kind = button.dataset.filter;
+			filters.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+			document.querySelectorAll<HTMLElement>('[data-group]').forEach((group) => {
+				const cards = [...group.querySelectorAll<HTMLElement>('[data-card]')];
+				cards.forEach((card) => {
+					const fits = kind === 'all' || (kind === 'standalone' ? 'standalone' in card.dataset : card.dataset.kind === kind);
+					card.hidden = !fits;
+				});
+				group.hidden = cards.every((card) => card.hidden);
+			});
+		}),
+	);
+</script>
+
+<style is:global>
+	.pf-hero {
+		background-image:
+			radial-gradient(60rem 28rem at 12% 0%, rgb(251 25 109 / 0.28), transparent 70%),
+			radial-gradient(50rem 30rem at 92% 25%, rgb(255 140 18 / 0.24), transparent 70%),
+			radial-gradient(40rem 22rem at 50% 105%, rgb(73 199 185 / 0.18), transparent 70%);
+	}
+	.pf-search { background: linear-gradient(135deg, #fb196d, #ff5334, #ff8c12, #49c7b9); box-shadow: 0 1.5rem 4rem -1rem rgb(255 83 52 / 0.55); }
+	.pf-search:focus-within { outline: 3px solid #feb017; outline-offset: 3px; }
+
+	.pf-card {
+		background: linear-gradient(180deg, color-mix(in srgb, var(--cat) 9%, #fff), #fff 8rem);
+		border: 1px solid color-mix(in srgb, var(--cat) 25%, #fff);
+		transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+	}
+	.pf-card:hover { transform: translateY(-3px); box-shadow: 0 1.25rem 2.5rem -1.25rem color-mix(in srgb, var(--cat) 55%, transparent); }
+	.pf-icon { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; color: #fff; background: var(--cat); border-radius: var(--radius-md); }
+	.pf-features li { position: relative; padding-left: 1.1rem; }
+	.pf-features li::before { content: ''; position: absolute; top: 0.5em; left: 0; width: 0.45rem; height: 0.45rem; background: var(--cat); border-radius: 50%; }
+	.pf-link:hover { color: var(--cat); }
+
+	.pf-list > li { animation: pl-hero-in 0.5s var(--ease-out) both; animation-delay: calc(var(--i) * 60ms); }
+	.pf-list > .is-best { position: relative; border: 2px solid var(--color-pollora-coral); box-shadow: 0 1.5rem 3rem -1.5rem rgb(255 83 52 / 0.6); }
+	.pf-list > .is-best::before { content: '★ Best match'; position: absolute; top: -0.8rem; left: 1.25rem; padding: 0.15rem 0.75rem; font-size: 0.75rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, #fb196d, #ff8c12); border-radius: var(--radius-pill); }
+</style>
