@@ -173,3 +173,17 @@ test('every concept a package weighs exists, and every concept is used', () => {
 test('every package has a known category', () => {
 	assert.deepEqual(packages.filter((p) => !categories[p.category]).map((p) => p.name), []);
 });
+
+test('searching the site is MeiliScout, being found on Google is not', () => {
+	for (const request of [
+		'a better search engine for my site',
+		'autocomplete on the search field',
+		'filtres à facettes sur mes articles',
+		'améliorer la recherche interne du site',
+	]) {
+		assert.equal(find(request)[0]?.entry.name, 'meiliscout', request);
+	}
+	for (const request of ['seo', 'not AI search ranking, I want Claude to edit my posts']) {
+		assert.ok(!find(request).some((m) => m.entry.name === 'meiliscout'), request);
+	}
+});
