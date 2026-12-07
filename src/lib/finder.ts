@@ -4,15 +4,14 @@
  *
  * Words of the request are matched against the terms of each concept (src/data/finder-concepts.json);
  * packages weigh the concepts they answer (src/data/packages.json). A concept few packages answer
- * counts more than a common one. Every result keeps the words that brought it, to be shown.
+ * counts more than a common one.
  *
  * Term syntax: lowercase, no accents; "word*" matches a prefix; the words of a phrase may be
  * separated by up to two other words, in any order.
  */
 export type Concept = { label: string; terms: string[] };
 export type Entry = { name: string; title: string; concepts: Record<string, number> };
-export type Reason = { label: string; words: string };
-export type Match<T extends Entry = Entry> = { entry: T; score: number; reasons: Reason[] };
+export type Match<T extends Entry = Entry> = { entry: T; score: number };
 
 // Filler words of both languages. "le", "de"... are dropped before phrases are compared,
 // so "page de connexion" matches the term "page connexion".
@@ -30,14 +29,8 @@ export const normalize = (text: string) =>
 		.replace(/[^a-z0-9]+/g, ' ')
 		.trim();
 
-type Word = { raw: string; word: string };
-
-/** The request as words, keeping what the person typed to quote it back. */
-function words(text: string): Word[] {
-	return (text.match(/[\p{L}\p{N}]+/gu) ?? [])
-		.map((raw) => ({ raw: raw.toLowerCase(), word: normalize(raw) }))
-		.filter(({ word }) => word && !STOPWORDS.has(word));
-}
+/** The request as words, filler words dropped. */
+const words = (text: string) => normalize(text).split(' ').filter((word) => word && !STOPWORDS.has(word));
 
 const singular = (word: string) => (word.length > 3 ? word.replace(/[sx]$/, '') : word);
 
@@ -62,7 +55,7 @@ function wordScore(typed: string, term: string): number {
 }
 
 /** Where a phrase of a term is found in the request: the positions and how exact the match is. */
-function findPhrase(request: Word[], phrase: string[]) {
+function findPhrase(request: string[], phrase: string[]) {
 	let best: { at: number[]; quality: number } | undefined;
 	for (let start = 0; start < request.length; start++) {
 		const window = request.slice(start, start + phrase.length + 2);
@@ -71,7 +64,7 @@ function findPhrase(request: Word[], phrase: string[]) {
 		for (const term of phrase) {
 			let found = -1;
 			let score = 0;
-			window.forEach(({ word }, i) => {
+			window.forEach((word, i) => {
 				const s = used.has(i) ? 0 : wordScore(word, term);
 				if (s > score) [found, score] = [i, s];
 			});
@@ -89,7 +82,6 @@ function findPhrase(request: Word[], phrase: string[]) {
 export function createFinder<T extends Entry>(entries: T[], concepts: Record<string, Concept>) {
 	const compiled = Object.entries(concepts).map(([id, concept]) => ({
 		id,
-		label: concept.label,
 		// The stopwords of a term are dropped like those of the request
 		phrases: concept.terms.map((term) => term.split(' ').filter((w) => !STOPWORDS.has(w))).filter((p) => p.length),
 		rarity: Math.log(1 + entries.length / Math.max(1, entries.filter((e) => id in e.concepts).length)),
@@ -115,15 +107,11 @@ export function createFinder<T extends Entry>(entries: T[], concepts: Record<str
 		const matches = entries.map((entry) => {
 			const found = hits.filter((hit) => entry.concepts[hit.id]);
 			let score = found.reduce((sum, hit) => sum + entry.concepts[hit.id] * hit.rarity * hit.strength, 0);
-			const reasons = found
-				.sort((a, b) => entry.concepts[b.id] * b.rarity - entry.concepts[a.id] * a.rarity)
-				.map((hit) => ({ label: hit.label, words: hit.at.map((i) => request[i].raw).join(' ') }));
 			// A package called by its Composer name is what was asked for
 			if (flat.includes(` pollora ${normalize(entry.name)} `)) {
 				score += 100;
-				reasons.unshift({ label: 'package name', words: `pollora/${entry.name}` });
 			}
-			return { entry, score, reasons: reasons.slice(0, 3) };
+			return { entry, score };
 		});
 
 		const top = Math.max(0, ...matches.map((m) => m.score));
