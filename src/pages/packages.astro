@@ -1,0 +1,204 @@
+---
+// Pollora Package Finder: describe a need, get the packages that answer it, then the whole catalogue.
+// Everything runs in the browser (src/lib/finder.ts): what is typed is never sent, and is kept out
+// of the URL, which analytics would record.
+// The catalogue is src/data/packages.json: only released packages; "included" mirrors what
+// pollora/framework requires (npm run check-packages).
+import SiteLayout from '../layouts/SiteLayout.astro';
+import catalogue from '../data/packages.json';
+
+type Package = {
+	name: string; title: string; repo: string; category: string; included: boolean; standalone: boolean;
+	summary: string; features: string[]; docs?: string; dev?: boolean; global?: boolean;
+};
+
+const packages = catalogue.packages as Package[];
+const groups = Object.entries(catalogue.categories).map(([id, label]) => ({ id, label, items: packages.filter((p) => p.category === id) }));
+const install = (p: Package) => `composer ${p.global ? 'global ' : ''}require ${p.dev ? '--dev ' : ''}pollora/${p.name}`;
+
+const examples = [
+	'Someone keeps trying passwords on my login page',
+	'Mon site est lent et fait trop de requêtes SQL',
+	'Store uploads on S3',
+	'Je veux un front Next.js avec WordPress',
+	'Send a report every night',
+];
+const title = 'Pollora Package Finder';
+const description = 'Describe what you need in English or French and find the Pollora package that does it: security, cache, media, headless, AI, content model and more.';
+---
+
+<SiteLayout title={`${title} | Pollora`} description={description}>
+	<main class="pf">
+		<header class="pf-head">
+			<h1>Pollora Package <span class="text-gradient">Finder</span></h1>
+			<p>Say what you need, in English or French. The matching happens in your browser: nothing you type is sent anywhere.</p>
+
+			<form id="pf-form" class="pf-form" role="search">
+				<label for="pf-q">What do you need?</label>
+				<textarea id="pf-q" rows="2" maxlength="500" placeholder="e.g. I want to hide wp-admin and block bots" autocomplete="off"></textarea>
+				<button type="submit">Find packages</button>
+			</form>
+			<ul class="pf-examples" aria-label="Examples">
+				{examples.map((example) => <li><button type="button" data-example>{example}</button></li>)}
+			</ul>
+		</header>
+
+		<section id="pf-results" aria-live="polite">
+			<h2 id="pf-count" hidden></h2>
+			<ol id="pf-list"></ol>
+			<p id="pf-none" hidden>
+				No package matches that yet. Try other words, browse the list below, or search the <a href="/getting-started/installation/">documentation</a>.
+			</p>
+		</section>
+
+		<section class="pf-all" aria-labelledby="pf-all-title">
+			<div class="pf-all__head">
+				<h2 id="pf-all-title">All packages</h2>
+				<div class="pf-filters" role="group" aria-label="Filter packages">
+					<button type="button" data-filter="all" aria-pressed="true">All</button>
+					<button type="button" data-filter="included" aria-pressed="false">Included in Pollora</button>
+					<button type="button" data-filter="optional" aria-pressed="false">Optional</button>
+				</div>
+			</div>
+
+			{groups.map((group) => (
+				<div class="pf-group" data-group>
+					<h3>{group.label}</h3>
+					<ul class="pf-grid">
+						{group.items.map((p) => (
+							<li class="pf-card" id={`package-${p.name}`} data-kind={p.included ? 'included' : 'optional'}>
+								<div class="pf-card__head">
+									<h4>{p.title}</h4>
+									<span class:list={['pf-badge', { 'is-included': p.included }]}>{p.included ? 'Included' : 'Optional'}</span>
+								</div>
+								<p>{p.summary}</p>
+								<ul class="pf-features">{p.features.map((f) => <li>{f}</li>)}</ul>
+								{p.included ? (
+									<p class="pf-install">Already installed with Pollora.{p.standalone && <> Elsewhere: <code>{install(p)}</code></>}</p>
+								) : (
+									<p class="pf-install"><code>{install(p)}</code>{p.standalone && ' Also works without Pollora.'}</p>
+								)}
+								<p class="pf-links">
+									{p.docs && <a href={p.docs}>Docs<span class="sr-only"> for {p.title}</span></a>}
+									<a href={`https://github.com/Pollora/${p.repo}`} rel="noopener">GitHub<span class="sr-only">: {p.title}</span></a>
+								</p>
+							</li>
+						))}
+					</ul>
+				</div>
+			))}
+		</section>
+	</main>
+</SiteLayout>
+
+<script>
+	import catalogue from '../data/packages.json';
+	import concepts from '../data/finder-concepts.json';
+	import { createFinder } from '../lib/finder';
+
+	type Package = (typeof catalogue.packages)[number];
+	const find = createFinder<Package & { concepts: Record<string, number> }>(catalogue.packages as never, concepts);
+
+	const form = document.querySelector<HTMLFormElement>('#pf-form')!;
+	const input = document.querySelector<HTMLTextAreaElement>('#pf-q')!;
+	const list = document.querySelector<HTMLOListElement>('#pf-list')!;
+	const count = document.querySelector<HTMLElement>('#pf-count')!;
+	const none = document.querySelector<HTMLElement>('#pf-none')!;
+
+	// A result is the catalogue card, copied, with the words that brought it on top
+	function show() {
+		const text = input.value.trim();
+		const matches = text.length > 1 ? find(text) : [];
+		list.replaceChildren(
+			...matches.map(({ entry, reasons }) => {
+				const card = document.getElementById(`package-${entry.name}`)!.cloneNode(true) as HTMLElement;
+				card.removeAttribute('id');
+				card.hidden = false;
+				const why = document.createElement('p');
+				why.className = 'pf-why';
+				why.textContent = 'Because you mention ' + reasons.map((r) => `“${r.words}” (${r.label})`).join(', ');
+				card.prepend(why);
+				return card;
+			}),
+		);
+		count.hidden = !matches.length;
+		count.textContent = matches.length === 1 ? '1 package for you' : `${matches.length} packages for you`;
+		none.hidden = !(text.length > 2 && !matches.length);
+	}
+
+	let timer: number | undefined;
+	input.addEventListener('input', () => {
+		clearTimeout(timer);
+		timer = window.setTimeout(show, 250);
+	});
+	input.addEventListener('keydown', (event) => {
+		if (event.key === 'Enter' && !event.shiftKey) {
+			event.preventDefault();
+			form.requestSubmit();
+		}
+	});
+	form.addEventListener('submit', (event) => {
+		event.preventDefault();
+		show();
+	});
+	document.querySelectorAll<HTMLButtonElement>('[data-example]').forEach((button) =>
+		button.addEventListener('click', () => {
+			input.value = button.textContent!.trim();
+			show();
+		}),
+	);
+
+	const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+	filters.forEach((button) =>
+		button.addEventListener('click', () => {
+			const kind = button.dataset.filter;
+			filters.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+			document.querySelectorAll<HTMLElement>('[data-group]').forEach((group) => {
+				const cards = [...group.querySelectorAll<HTMLElement>('.pf-card')];
+				cards.forEach((card) => (card.hidden = kind !== 'all' && card.dataset.kind !== kind));
+				group.hidden = cards.every((card) => card.hidden);
+			});
+		}),
+	);
+</script>
+
+<style is:global>
+	.pf { max-width: 72rem; margin: 0 auto; padding: calc(var(--space-3xl) + var(--space-md)) var(--space-lg) var(--space-3xl); }
+	.pf h1, .pf h2, .pf h3, .pf h4 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; }
+	.pf h1 { font-size: var(--text-display); line-height: 1.02; }
+	.pf-head > p { max-width: 38rem; margin-top: var(--space-md); font-size: var(--text-md); color: var(--color-ink-2); }
+	.pf-form { display: grid; grid-template-columns: 1fr auto; gap: var(--space-sm); margin-top: var(--space-xl); }
+	.pf-form label { grid-column: 1 / -1; font-weight: 600; }
+	.pf-form textarea { resize: vertical; min-width: 0; padding: var(--space-md); font-size: var(--text-md); background: #fff; border: 2px solid var(--color-rule); border-radius: var(--radius-lg); }
+	.pf-form textarea:focus-visible { border-color: var(--color-focus); outline: 2px solid var(--color-focus); outline-offset: 2px; }
+	.pf-form button { align-self: stretch; padding: 0 var(--space-lg); font-weight: 600; color: var(--color-accent-ink); background: var(--color-ink); border-radius: var(--radius-lg); cursor: pointer; }
+	.pf-examples, .pf-filters { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+	.pf-examples { margin-top: var(--space-md); }
+	.pf-examples button, .pf-filters button { padding: var(--space-2xs) var(--space-sm); font-size: var(--text-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); cursor: pointer; }
+	.pf-examples button:hover, .pf-filters button:hover { border-color: var(--color-accent); }
+	.pf-filters button[aria-pressed='true'] { color: var(--color-paper); background: var(--color-ink); border-color: var(--color-ink); }
+	#pf-results h2 { margin-top: var(--space-2xl); font-size: var(--text-xl); }
+	#pf-list { display: grid; gap: var(--space-md); margin-top: var(--space-md); }
+	#pf-none { margin-top: var(--space-xl); }
+	#pf-none a, .pf-links a { text-decoration: underline; text-underline-offset: 3px; }
+	.pf-all { margin-top: var(--space-3xl); }
+	.pf-all__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); }
+	.pf-all h2 { font-size: var(--text-xl); }
+	.pf-group h3 { margin: var(--space-xl) 0 var(--space-md); font-size: var(--text-md); }
+	.pf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--space-md); }
+	.pf-card { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; padding: var(--space-lg); background: #fff; border: 1px solid var(--color-rule); border-radius: var(--radius-lg); scroll-margin-top: 6rem; }
+	.pf-card[hidden], .pf-group[hidden] { display: none; }
+	.pf-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+	.pf-card h4 { font-size: var(--text-md); }
+	.pf-badge { padding: var(--space-3xs) var(--space-xs); font-size: 0.75rem; font-weight: 600; white-space: nowrap; background: var(--color-paper-3); border-radius: var(--radius-pill); }
+	.pf-badge.is-included { background: oklch(75% 0.11 185 / 0.22); color: oklch(38% 0.08 185); }
+	.pf-features { padding-left: 1.1rem; list-style: disc; font-size: 0.9rem; color: var(--color-ink-2); }
+	.pf-install { margin-top: auto; font-size: var(--text-sm); color: var(--color-ink-2); }
+	.pf-install code { display: inline-block; max-width: 100%; padding: 0 var(--space-2xs); overflow-wrap: anywhere; font-family: var(--font-code); background: var(--color-paper-2); border-radius: var(--radius-sm); user-select: all; }
+	.pf-links { display: flex; gap: var(--space-md); font-size: var(--text-sm); font-weight: 600; }
+	.pf-why { padding: var(--space-xs) var(--space-sm); font-size: 0.9rem; background: oklch(65% 0.21 30 / 0.08); border-radius: var(--radius-md); }
+	@media (max-width: 36rem) {
+		.pf-form { grid-template-columns: 1fr; }
+		.pf-form button { padding: var(--space-sm); }
+	}
+</style>
