@@ -100,7 +100,7 @@ const description = 'Describe what you need and find the Pollora package that do
 					<ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
 						{group.items.map((p) => (
 							<li class="pf-card flex min-w-0 scroll-mt-24 flex-col gap-3 rounded-2xl p-6" id={`package-${p.name}`} data-card data-kind={p.included ? 'included' : 'optional'} style={`--cat: ${looks[group.id].color}`}>
-								<div class="flex items-center gap-3">
+								<div class="flex items-start gap-3">
 									<span class="pf-icon">
 										<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={looks[group.id].icon} /></svg>
 									</span>
