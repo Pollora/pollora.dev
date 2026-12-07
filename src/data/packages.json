@@ -12,7 +12,7 @@
 	},
 	"packages": [
 		{
-			"name": "framework", "title": "Framework", "repo": "framework", "category": "code", "included": true, "standalone": false,
+			"name": "framework", "title": "Framework", "repo": "framework", "category": "code", "included": true, "standalone": false, "base": true,
 			"summary": "WordPress running inside Laravel: Laravel routing, controllers, Blade and Eloquent.",
 			"features": ["Route::wp() on WordPress conditional tags", "Blade themes with Vite", "Modules, Artisan generators and pollora:doctor"],
 			"docs": "/why/",

@@ -118,6 +118,46 @@ test('"plus vite" is about speed, "Vite" is the build tool', () => {
 	assert.equal(find('compiler mon thème avec Vite')[0].entry.name, 'assets');
 });
 
+test('the framework, already in every project, comes after the package that is asked for', () => {
+	assert.equal(find('woocommerce templates with blade')[0].entry.name, 'woocommerce');
+	assert.equal(find('boutique woocommerce avec des templates blade')[0].entry.name, 'woocommerce');
+	assert.equal(find('Laravel routing and Blade in WordPress')[0].entry.name, 'framework');
+	assert.equal(find('blade')[0].entry.name, 'framework');
+});
+
+test('"I don\'t need" refuses, "I don\'t want my site to be" is a worry', () => {
+	assert.ok(!find("security scanner, I don't need login protection").some((m) => m.entry.name === 'portcullis'));
+	assert.equal(find("I don't want my site to be hacked")[0]?.entry.name, 'hornet');
+	assert.equal(find('je ne veux pas que mon site soit piraté')[0]?.entry.name, 'hornet');
+});
+
+test('refusing a subject rules out the package made for it', () => {
+	const refused = {
+		'pas un audit de sécurité, juste cacher la page de connexion': ['hornet', 'portcullis'],
+		'not AI search ranking, I want Claude to edit my posts': ['ai-visibility', 'mcp-connector'],
+		'background requests without building a REST API, with ajax': ['wp-rest', 'ajax'],
+	};
+	for (const [request, [rejected, expected]] of Object.entries(refused)) {
+		const found = find(request).map((m) => m.entry.name);
+		assert.equal(found[0], expected, request);
+		assert.ok(!found.includes(rejected), request);
+	}
+	assert.equal(find('my site is not secure')[0]?.entry.name, 'hornet');
+});
+
+test('a doubled last letter is a typo, even on a short word', () => assert.equal(find('ajaxx requests')[0]?.entry.name, 'ajax'));
+
+test('an AI that writes code is not an AI that writes content', () => {
+	for (const request of [
+		'my AI assistant keeps inventing functions',
+		'Claude does not follow our code conventions',
+		'mon assistant IA écrit du mauvais code',
+	]) {
+		assert.equal(find(request)[0]?.entry.name, 'nectar', request);
+	}
+	assert.equal(find('an AI assistant that publishes my articles')[0]?.entry.name, 'mcp-connector');
+});
+
 test('every concept a package weighs exists, and every concept is used', () => {
 	const used = new Set(packages.flatMap((p) => Object.keys(p.concepts)));
 	assert.deepEqual([...used].filter((id) => !concepts[id]), []);

@@ -11,15 +11,27 @@
  * separated by up to two other words, in any order.
  */
 export type Concept = { label: string; terms: string[] };
-export type Entry = { name: string; aliases?: string[]; concepts: Record<string, number> };
+export type Entry = {
+	name: string;
+	aliases?: string[];
+	concepts: Record<string, number>;
+	/** Already in every project: ranks behind a more specific answer */
+	base?: boolean;
+};
 export type Language = {
 	negations: string[];
+	/** Refuse only when they open a clause ("not AI search"), not inside one ("it is not secure") */
+	openingNegations: string[];
+	/** Verbs between a refusal and its object ("without building a REST API") */
+	fillers: string[];
 	notNegations: string[];
 	clauseBreaks: string[];
 	commonWords: string[];
 	/** A word that means something else after some others ("plus vite" is not Vite) */
 	homonyms: { word: string; after: string[]; means: string }[];
 	vagueWords: string[];
+	/** Two subjects said together mean something neither says alone ("AI" and "code") */
+	combinations: { terms: string[]; with: string[]; means: string; not: string }[];
 	uncovered: { label: string; terms: string[]; unless?: string[] }[];
 };
 export type Match<T extends Entry = Entry> = { entry: T; score: number };
@@ -90,6 +102,7 @@ export function createFinder<T extends Entry>(entries: T[], concepts: Record<str
 		rarity: Math.log(1 + entries.length / Math.max(1, entries.filter((e) => id in e.concepts).length)),
 	}));
 	const uncovered = language.uncovered.map((need) => ({ ...need, phrases: compile(need.terms) }));
+	const combinations = language.combinations.map((c) => ({ ...c, phrases: compile(c.terms), others: compile(c.with) }));
 	const names = entries.map((entry) => compile([normalize(entry.name), ...(entry.aliases ?? [])]));
 	const breaks = new Set(language.clauseBreaks);
 	const negations = language.negations.map((n) => n.split(' '));
@@ -98,7 +111,8 @@ export function createFinder<T extends Entry>(entries: T[], concepts: Record<str
 
 	// A word that is written correctly is never "corrected" into another one
 	const known = new Set(language.commonWords);
-	for (const { phrases } of [...compiled, ...uncovered]) {
+	const contexts = combinations.flatMap((c) => [{ phrases: c.phrases }, { phrases: c.others }]);
+	for (const { phrases } of [...compiled, ...uncovered, ...contexts]) {
 		for (const word of phrases.flat()) if (!word.endsWith('*')) known.add(singular(word));
 	}
 
@@ -108,7 +122,8 @@ export function createFinder<T extends Entry>(entries: T[], concepts: Record<str
 		const word = prefix ? term.slice(0, -1) : term;
 		if (prefix ? typed.startsWith(word) : singular(typed) === singular(word)) return 1;
 		if (!typed || known.has(singular(typed))) return 0;
-		if (!prefix) return misspells(singular(typed), singular(word)) ? 0.7 : 0;
+		// Both as typed and in the singular: "ajaxx" is "ajax", not a plural of it
+		if (!prefix) return misspells(typed, word) || misspells(singular(typed), singular(word)) ? 0.7 : 0;
 		// A misspelt beginning: compare as many letters as the stem has, give or take one
 		return word.length >= 6 && [-1, 0, 1].some((d) => misspells(typed.slice(0, word.length + d), word)) ? 0.7 : 0;
 	}
@@ -171,7 +186,8 @@ export function createFinder<T extends Entry>(entries: T[], concepts: Record<str
 				}
 				// "with" ends a refusal but stays in the same clause ("a contact form with upload")
 				if (words[i] === 'with' || words[i] === 'avec') refusing = 0;
-				const marker = negations.filter(starts).sort((a, b) => b.length - a.length)[0];
+				let marker = negations.filter(starts).sort((a, b) => b.length - a.length)[0];
+				if (!marker && i === 0 && language.openingNegations.includes(words[i])) marker = [words[i]];
 				if (marker && !language.notNegations.some((n) => starts(n.split(' ')))) {
 					// The marker stays readable, the two meaningful words after it are refused
 					for (const word of marker) if (!STOPWORDS.has(word) || word === 'pas') tokens.push({ word, clause, negated: false });
@@ -179,7 +195,7 @@ export function createFinder<T extends Entry>(entries: T[], concepts: Record<str
 					refusing = 2;
 					continue;
 				}
-				if (STOPWORDS.has(words[i])) continue;
+				if (STOPWORDS.has(words[i]) || (refusing > 0 && language.fillers.includes(words[i]))) continue;
 				const homonym = language.homonyms.find((h) => h.word === words[i] && h.after.includes(words[i - 1]));
 				tokens.push({ word: homonym?.means ?? words[i], clause, negated: refusing > 0 });
 				refusing--;
@@ -194,10 +210,20 @@ export function createFinder<T extends Entry>(entries: T[], concepts: Record<str
 		const refused = tokens.map((t) => (t.negated ? { ...t, word: '' } : t));
 		const rejectedWords = tokens.map((t) => (t.negated ? t : { ...t, word: '' }));
 
-		const hits = compiled.flatMap((concept) => {
+		let hits = compiled.flatMap((concept) => {
 			const found = strongest(tokens, refused, concept.phrases);
 			return found ? [{ ...concept, ...found }] : [];
 		});
+		for (const { phrases, others, means, not } of combinations) {
+			const one = strongest(tokens, refused, phrases);
+			const other = one && strongest(tokens, refused, others);
+			if (!one || !other) continue;
+			hits = hits.filter((hit) => hit.id !== not);
+			const concept = compiled.find((c) => c.id === means);
+			if (concept && !hits.some((hit) => hit.id === means)) {
+				hits.push({ ...concept, at: [...new Set([...one.at, ...other.at])], quality: Math.min(one.quality, other.quality) });
+			}
+		}
 
 		// What no package covers: its clause then only yields the packages named in it
 		const missing = uncovered.flatMap((need) => {
@@ -206,6 +232,11 @@ export function createFinder<T extends Entry>(entries: T[], concepts: Record<str
 			return found ? [{ label: need.label, clauses: found.at.map((i) => tokens[i].clause) }] : [];
 		});
 		const closed = new Set(missing.flatMap((need) => need.clauses));
+
+		// What is refused as a subject ("not a security audit") also rules out the packages made for it
+		const unwanted = compiled.filter(
+			(concept) => !hits.some((hit) => hit.id === concept.id) && strongest(rejectedWords, rejectedWords, concept.phrases),
+		);
 
 		const flat = ` ${normalize(text)} `;
 		const refusals = names.map((list) => list.flatMap((name) => findPhrase(rejectedWords, name)?.at ?? []));
@@ -217,11 +248,13 @@ export function createFinder<T extends Entry>(entries: T[], concepts: Record<str
 			// Refused by name ("without Redis")
 			if (refusedEntry(index)) return [];
 			const named = names[index].map((name) => findPhrase(refused, name)).find(Boolean);
+			if (!named && unwanted.some((concept) => entry.concepts[concept.id] === 3)) return [];
 			const usable = hits.filter((hit) => entry.concepts[hit.id] && (named || !hit.at.every((i) => closed.has(tokens[i].clause))));
 			let score = usable.reduce((sum, hit) => sum + entry.concepts[hit.id] * hit.rarity * strength(hit), 0);
 			// A package called by its Composer name is what was asked for
 			const asked = flat.includes(` pollora ${normalize(entry.name)} `);
 			if (asked) score += 100;
+			else if (entry.base) score *= 0.6;
 			const words = new Set(usable.flatMap((hit) => hit.at.map((i) => tokens[i].word)));
 			const sure =
 				asked || words.size > 1 || usable.some((hit) => hit.quality === 1 && hit.at.some((i) => !vague.has(tokens[i].word)));
