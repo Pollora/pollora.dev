@@ -1,7 +1,7 @@
 ---
 // Pollora Package Finder: describe a need, get the packages that answer it, then the whole catalogue.
 // Everything runs in the browser (src/lib/finder.ts): what is typed is never sent, and is kept out
-// of the URL, which analytics would record.
+// of the URL, which analytics would record. Only the "Tell us on GitHub" button sends it, on demand.
 // The catalogue is src/data/packages.json: only released packages; "included" mirrors what
 // pollora/framework requires (npm run check-packages).
 import SiteLayout from '../layouts/SiteLayout.astro';
@@ -65,7 +65,7 @@ const description = 'Describe what you need and find the Pollora package that do
 						<li><button type="button" data-example class="cursor-pointer rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-sm text-white/85 transition-colors hover:border-pollora-orange hover:bg-white/10">{example}</button></li>
 					))}
 				</ul>
-				<p class="mt-5 text-sm text-white/60">It all happens in your browser: nothing you type is sent anywhere.</p>
+				<p class="mt-5 text-sm text-white/60">The search runs in your browser: nothing you type is sent, unless you report a missed search.</p>
 			</div>
 		</header>
 
@@ -78,6 +78,11 @@ const description = 'Describe what you need and find the Pollora package that do
 				<p class="font-display text-xl font-bold">No package for that yet</p>
 				<p class="text-ink-2">Try other words, browse the list below, or read the <a class="underline underline-offset-4" href="/getting-started/installation/">documentation</a>.</p>
 			</div>
+			<p id="pf-feedback" class="mt-8 text-center text-sm text-ink-2" hidden>
+				Not what you were looking for?
+				<button type="button" id="pf-report" class="cursor-pointer font-semibold underline underline-offset-4">Tell us on GitHub</button>
+				<span class="mt-1 block text-xs">This sends your sentence to GitHub to pre-fill a public issue. Nothing is published until you submit it.</span>
+			</p>
 		</section>
 
 		<section class="mx-auto max-w-6xl px-6 pt-16 pb-24" aria-labelledby="pf-all-title">
@@ -156,6 +161,7 @@ const description = 'Describe what you need and find the Pollora package that do
 
 	const gap = document.querySelector<HTMLElement>('#pf-gap')!;
 	const results = document.querySelector<HTMLElement>('#pf-results')!;
+	const feedback = document.querySelector<HTMLElement>('#pf-feedback')!;
 
 	// A result is the catalogue card, copied; the first one is flagged as the best match
 	function show() {
@@ -176,6 +182,7 @@ const description = 'Describe what you need and find the Pollora package that do
 		gap.hidden = !uncovered.length;
 		gap.textContent = `No Pollora package covers ${uncovered.join(' or ')}.`;
 		none.hidden = !(text.length > 2 && !matches.length && !uncovered.length);
+		feedback.hidden = text.length <= 2;
 	}
 
 	// Asked on purpose (button, Enter, example): bring the answer into view
@@ -183,6 +190,18 @@ const description = 'Describe what you need and find the Pollora package that do
 		show();
 		if (list.children.length || !none.hidden || !gap.hidden) results.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 	}
+
+	// A button, not a link: analytics records the address of an outbound link, and this one holds
+	// what was typed. Nothing leaves the page unless it is pressed.
+	document.querySelector('#pf-report')!.addEventListener('click', () => {
+		const text = input.value.trim();
+		const suggested = find(text).matches.map(({ entry }) => entry.name).join(', ') || 'nothing';
+		const issue = new URLSearchParams({
+			title: 'Package Finder: a search that missed',
+			body: `**I searched for:** ${text}\n\n**It suggested:** ${suggested}\n\n**I was looking for:** `,
+		});
+		window.open(`https://github.com/Pollora/pollora.dev/issues/new?${issue}`, '_blank', 'noopener');
+	});
 
 	// One listener for every Copy button, those of the copied cards included
 	document.addEventListener('click', async (event) => {

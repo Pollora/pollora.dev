@@ -1,12 +1,22 @@
 {
-	"negations": ["without", "sans", "except", "sauf", "no", "no need", "not want", "don t want", "do not want", "not using", "don t use", "do not use", "instead of", "au lieu de", "pas de", "pas d", "pas besoin", "veux pas", "utilise pas"],
-	"notNegations": ["no one", "no longer", "no idea", "pas de panique"],
+	"negations": ["without", "sans", "except", "sauf", "no", "no need", "not want", "don t want", "do not want", "don t need", "do not need", "dont need", "dont want", "doesn t need", "not using", "don t use", "do not use", "instead of", "au lieu de", "pas de", "pas d", "pas un", "pas une", "pas via", "not a", "not an", "not via", "pas besoin", "veux pas", "utilise pas"],
+	"openingNegations": ["not", "pas"],
+	"fillers": ["building", "build", "using", "use", "writing", "creating", "adding", "utiliser", "passer", "creer", "faire", "construire"],
+	"notNegations": ["no one", "no longer", "no idea", "pas de panique", "don t want my", "don t want our", "don t want people", "don t want anyone", "don t want bots", "do not want my", "do not want our", "do not want people", "dont want my", "veux pas que"],
 	"clauseBreaks": ["and", "but", "just", "only", "also", "et", "mais", "juste", "aussi", "plutot"],
 	"homonyms": [
 		{ "word": "vite", "after": ["plus", "aller", "aille", "va", "vont", "tres", "trop", "assez", "aussi", "pas", "si", "charge", "charger", "chargent", "affiche", "afficher", "tourne", "marche", "repond"], "means": "rapide" }
 	],
 	"commonWords": ["about", "after", "again", "allow", "being", "build", "check", "click", "could", "every", "field", "first", "found", "front", "great", "house", "large", "later", "least", "light", "limit", "local", "month", "never", "night", "order", "other", "people", "place", "point", "price", "quite", "right", "share", "shown", "small", "sound", "start", "state", "still", "store", "story", "table", "their", "there", "these", "thing", "think", "three", "title", "under", "until", "using", "value", "where", "which", "while", "whole", "world", "would", "write", "wrong", "trying", "keeps", "somebody", "someone", "people", "autre", "avant", "cette", "comme", "depuis", "encore", "entre", "faire", "mettre", "moins", "notre", "peuvent", "propre", "quand", "seule", "toute", "trois", "votre", "client", "clients", "visiteur", "equipe", "chose", "forme", "ferme", "liste", "ligne"],
 	"vagueWords": ["upload", "uploads", "password", "passwords", "image", "images", "photo", "photos", "api", "theme", "template", "module", "modules", "block", "bloc", "ai", "ia", "agent", "agents", "session", "audit", "scan", "alert", "automate", "automation", "performance", "slack", "geo"],
+	"combinations": [
+		{
+			"terms": ["ai", "ia", "claude", "chatgpt", "llm", "assistant"],
+			"with": ["code", "coding", "coder", "codebase", "ide", "function", "functions", "fonction", "fonctions", "convention*", "code editor", "editeur de code", "repository"],
+			"means": "coding-agent",
+			"not": "ai-assistant"
+		}
+	],
 	"uncovered": [
 		{ "label": "forms", "terms": ["contact form", "form builder", "formulaire*", "contact page form", "survey*", "sondage*", "quiz"], "unless": ["ajax", "rest-api"] },
 		{ "label": "newsletters and email marketing", "terms": ["newsletter*", "mailing list", "liste de diffusion", "email marketing", "emailing", "campagne email"] },
