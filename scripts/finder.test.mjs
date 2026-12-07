@@ -109,6 +109,15 @@ for (const [request, expected] of Object.entries(typos)) {
 	test(`typo: ${request}`, () => assert.equal(find(request)[0]?.entry.name, expected));
 }
 
+test('"plus vite" is about speed, "Vite" is the build tool', () => {
+	for (const request of ['je veux que mon site aille plus vite', 'mon site ne charge pas vite', 'le site doit aller vite']) {
+		const found = find(request).map((m) => m.entry.name);
+		assert.equal(found[0], 'object-cache', request);
+		assert.ok(!found.includes('assets'), request);
+	}
+	assert.equal(find('compiler mon thème avec Vite')[0].entry.name, 'assets');
+});
+
 test('every concept a package weighs exists, and every concept is used', () => {
 	const used = new Set(packages.flatMap((p) => Object.keys(p.concepts)));
 	assert.deepEqual([...used].filter((id) => !concepts[id]), []);

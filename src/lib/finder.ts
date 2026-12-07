@@ -17,6 +17,8 @@ export type Language = {
 	notNegations: string[];
 	clauseBreaks: string[];
 	commonWords: string[];
+	/** A word that means something else after some others ("plus vite" is not Vite) */
+	homonyms: { word: string; after: string[]; means: string }[];
 	vagueWords: string[];
 	uncovered: { label: string; terms: string[]; unless?: string[] }[];
 };
@@ -166,7 +168,6 @@ export function createFinder<T extends Entry>(entries: T[], concepts: Record<str
 				if (breaks.has(words[i])) {
 					clause++;
 					refusing = 0;
-					continue;
 				}
 				// "with" ends a refusal but stays in the same clause ("a contact form with upload")
 				if (words[i] === 'with' || words[i] === 'avec') refusing = 0;
@@ -179,7 +180,8 @@ export function createFinder<T extends Entry>(entries: T[], concepts: Record<str
 					continue;
 				}
 				if (STOPWORDS.has(words[i])) continue;
-				tokens.push({ word: words[i], clause, negated: refusing > 0 });
+				const homonym = language.homonyms.find((h) => h.word === words[i] && h.after.includes(words[i - 1]));
+				tokens.push({ word: homonym?.means ?? words[i], clause, negated: refusing > 0 });
 				refusing--;
 			}
 			clause++;
