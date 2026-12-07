@@ -23,8 +23,13 @@ while (queue.length) {
 }
 
 const problems = [];
-for (const { name, repo, included } of packages) {
-	if (!(await published(name))) problems.push(`${name}: no stable version on Packagist`);
+// "standalone" must hold: no requirement on the framework, Laravel itself, or a package that needs Pollora
+const tied = new Set(['pollora/framework', 'laravel/framework', ...packages.filter((p) => !p.standalone).map((p) => `pollora/${p.name}`)]);
+for (const { name, repo, included, standalone } of packages) {
+	const latest = await published(name);
+	if (!latest) problems.push(`${name}: no stable version on Packagist`);
+	const needs = Object.keys(latest?.require ?? {}).filter((dependency) => tied.has(dependency));
+	if (standalone && needs.length) problems.push(`${name}: not standalone, it requires ${needs.join(', ')}`);
 	try {
 		gh(`repos/Pollora/${repo}/releases/latest`);
 	} catch {

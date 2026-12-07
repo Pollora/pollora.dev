@@ -7,7 +7,8 @@ import { createFinder } from '../src/lib/finder.ts';
 const load = (file) => JSON.parse(readFileSync(new URL(`../src/data/${file}`, import.meta.url), 'utf8'));
 const { packages, categories } = load('packages.json');
 const concepts = load('finder-concepts.json');
-const find = createFinder(packages, concepts);
+const answer = createFinder(packages, concepts, load('finder-language.json'));
+const find = (request) => answer(request).matches;
 
 const cases = {
 	'Someone keeps trying passwords on my login page': ['portcullis', 'hornet'],
@@ -59,6 +60,53 @@ for (const [request, rejected] of Object.entries(unwanted)) {
 	test(`no ${rejected.join(', ')} for "${request}"`, () => {
 		assert.deepEqual(find(request).map((m) => m.entry.name).filter((name) => rejected.includes(name)), []);
 	});
+}
+
+// What the person refuses is left out; "without" inside a wish is not a refusal
+const refusals = {
+	'a shop without WooCommerce': 'woocommerce',
+	'I do not want a headless site, just a faster one': 'headless',
+	'accélérer le site sans Redis': 'object-cache',
+};
+for (const [request, rejected] of Object.entries(refusals)) {
+	test(`refused: ${request}`, () => assert.ok(!find(request).some((m) => m.entry.name === rejected)));
+}
+test('refusing Meta Box keeps the Meta package', () => {
+	const found = find('champs personnalisés typés mais sans Meta Box').map((m) => m.entry.name);
+	assert.equal(found[0], 'meta');
+	assert.ok(!found.includes('metabox'));
+});
+test('"without reloading" is a wish', () => assert.equal(find('load more posts without reloading the page')[0]?.entry.name, 'ajax'));
+
+for (const request of ['contact form with file upload', 'SEO for Google', 'the client lost their password', 'backup my database']) {
+	test(`says it is not covered: ${request}`, () => {
+		const { matches, uncovered } = answer(request);
+		assert.deepEqual(matches, []);
+		assert.equal(uncovered.length, 1);
+	});
+}
+test('covered needs survive next to an uncovered one', () => {
+	const { matches, uncovered } = answer('protect my login page, and add a newsletter');
+	assert.equal(matches[0].entry.name, 'portcullis');
+	assert.equal(uncovered.length, 1);
+});
+
+test('sure of a clear word, unsure of a vague one', () => {
+	assert.equal(answer('redis').sure, true);
+	assert.equal(answer('upload').sure, false);
+});
+
+const typos = {
+	'protect my loign page': 'portcullis',
+	'woocomerce shop': 'woocommerce',
+	'bruteforce atacks': 'portcullis',
+	'my site is slwo': 'object-cache',
+	'traductoin du theme': 'i18n',
+	'sheduled tasks': 'schedule',
+	'secrity audti': 'hornet',
+};
+for (const [request, expected] of Object.entries(typos)) {
+	test(`typo: ${request}`, () => assert.equal(find(request)[0]?.entry.name, expected));
 }
 
 test('every concept a package weighs exists, and every concept is used', () => {

@@ -1,0 +1,21 @@
+{
+	"negations": ["without", "sans", "except", "sauf", "no", "no need", "not want", "don t want", "do not want", "not using", "don t use", "do not use", "instead of", "au lieu de", "pas de", "pas d", "pas besoin", "veux pas", "utilise pas"],
+	"notNegations": ["no one", "no longer", "no idea", "pas de panique"],
+	"clauseBreaks": ["and", "but", "just", "only", "also", "plus", "et", "mais", "juste", "aussi", "plutot"],
+	"commonWords": ["about", "after", "again", "allow", "being", "build", "check", "click", "could", "every", "field", "first", "found", "front", "great", "house", "large", "later", "least", "light", "limit", "local", "month", "never", "night", "order", "other", "people", "place", "point", "price", "quite", "right", "share", "shown", "small", "sound", "start", "state", "still", "store", "story", "table", "their", "there", "these", "thing", "think", "three", "title", "under", "until", "using", "value", "where", "which", "while", "whole", "world", "would", "write", "wrong", "trying", "keeps", "somebody", "someone", "people", "autre", "avant", "cette", "comme", "depuis", "encore", "entre", "faire", "mettre", "moins", "notre", "peuvent", "propre", "quand", "seule", "toute", "trois", "votre", "client", "clients", "visiteur", "equipe", "chose", "forme", "ferme", "liste", "ligne"],
+	"vagueWords": ["upload", "uploads", "password", "passwords", "image", "images", "photo", "photos", "api", "theme", "template", "module", "modules", "block", "bloc", "ai", "ia", "agent", "agents", "session", "audit", "scan", "alert", "automate", "automation", "performance", "slack", "geo"],
+	"uncovered": [
+		{ "label": "forms", "terms": ["contact form", "form builder", "formulaire*", "contact page form", "survey*", "sondage*", "quiz"], "unless": ["ajax", "rest-api"] },
+		{ "label": "newsletters and email marketing", "terms": ["newsletter*", "mailing list", "liste de diffusion", "email marketing", "emailing", "campagne email"] },
+		{ "label": "backups", "terms": ["backup", "back up site", "back up database", "sauvegarde", "restore site", "restaurer site"] },
+		{ "label": "classic search engine optimisation", "terms": ["seo", "referencement", "google ranking", "rank google", "find us google", "found on google", "trouve sur google", "meta description", "sitemap", "mots cles"], "unless": ["ai-search", "headless"] },
+		{ "label": "booking", "terms": ["booking*", "reservation*", "appointment*", "rendez vous", "agenda en ligne"] },
+		{ "label": "live chat", "terms": ["live chat", "chatbot", "chat en direct", "messagerie instantanee", "support chat"] },
+		{ "label": "visitor analytics", "terms": ["analytics", "google analytics", "statistiques de visite", "visitor stats", "track visitors", "suivre les visiteurs"] },
+		{ "label": "popups and banners", "terms": ["popup*", "pop up", "cookie banner", "bandeau cookie*", "rgpd", "gdpr", "slider*", "carousel*", "carrousel*"] },
+		{ "label": "memberships and subscriptions", "terms": ["membership*", "members area", "espace membre*", "adhesion*", "subscription*", "abonnement*", "paywall"] },
+		{ "label": "page builders", "terms": ["page builder", "drag and drop", "elementor", "constructeur de page", "glisser deposer"] },
+		{ "label": "password reset (WordPress already does it)", "terms": ["forgot password", "lost password", "reset password", "mot de passe oublie", "mot de passe perdu", "reinitialiser mot de passe"] },
+		{ "label": "forums and comments", "terms": ["forum*", "comment spam", "spam comments", "commentaires indesirables", "antispam", "anti spam"] }
+	]
+}

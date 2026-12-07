@@ -4,14 +4,30 @@
  *
  * Words of the request are matched against the terms of each concept (src/data/finder-concepts.json);
  * packages weigh the concepts they answer (src/data/packages.json). A concept few packages answer
- * counts more than a common one.
+ * counts more than a common one. src/data/finder-language.json holds what is not about a package:
+ * how a refusal is worded, which needs no package covers, which words are too vague to be sure.
  *
  * Term syntax: lowercase, no accents; "word*" matches a prefix; the words of a phrase may be
  * separated by up to two other words, in any order.
  */
 export type Concept = { label: string; terms: string[] };
-export type Entry = { name: string; title: string; concepts: Record<string, number> };
+export type Entry = { name: string; aliases?: string[]; concepts: Record<string, number> };
+export type Language = {
+	negations: string[];
+	notNegations: string[];
+	clauseBreaks: string[];
+	commonWords: string[];
+	vagueWords: string[];
+	uncovered: { label: string; terms: string[]; unless?: string[] }[];
+};
 export type Match<T extends Entry = Entry> = { entry: T; score: number };
+export type Answer<T extends Entry = Entry> = {
+	matches: Match<T>[];
+	/** Needs of the request that no package covers */
+	uncovered: string[];
+	/** false when the first match only rests on a vague or misspelt word */
+	sure: boolean;
+};
 
 // Filler words of both languages. "le", "de"... are dropped before phrases are compared,
 // so "page de connexion" matches the term "page connexion".
@@ -29,95 +45,197 @@ export const normalize = (text: string) =>
 		.replace(/[^a-z0-9]+/g, ' ')
 		.trim();
 
-/** The request as words, filler words dropped. */
-const words = (text: string) => normalize(text).split(' ').filter((word) => word && !STOPWORDS.has(word));
-
 const singular = (word: string) => (word.length > 3 ? word.replace(/[sx]$/, '') : word);
 
-/** One typo: a letter missing, added, replaced, or two swapped. */
-function oneEdit(a: string, b: string) {
-	if (Math.abs(a.length - b.length) > 1) return false;
-	let i = 0;
-	while (i < a.length && a[i] === b[i]) i++;
-	if (a.length === b.length) {
-		return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
-	}
-	const [short, long] = a.length < b.length ? [a, b] : [b, a];
-	return short.slice(i) === long.slice(i + 1);
-}
-
-/** 1 for the word itself, less for a typo, 0 for no match. */
-function wordScore(typed: string, term: string): number {
-	if (term.endsWith('*')) return typed.startsWith(term.slice(0, -1)) ? 1 : 0;
-	if (singular(typed) === singular(term)) return 1;
-	// Typos only in long words with the same first letter: short ones are too close to each other
-	return term.length >= 6 && typed[0] === term[0] && oneEdit(typed, term) ? 0.7 : 0;
-}
-
-/** Where a phrase of a term is found in the request: the positions and how exact the match is. */
-function findPhrase(request: string[], phrase: string[]) {
-	let best: { at: number[]; quality: number } | undefined;
-	for (let start = 0; start < request.length; start++) {
-		const window = request.slice(start, start + phrase.length + 2);
-		const used = new Set<number>();
-		let quality = 1;
-		for (const term of phrase) {
-			let found = -1;
-			let score = 0;
-			window.forEach((word, i) => {
-				const s = used.has(i) ? 0 : wordScore(word, term);
-				if (s > score) [found, score] = [i, s];
-			});
-			if (found < 0) break;
-			used.add(found);
-			quality = Math.min(quality, score);
+/** Typing mistakes between two words: letters missing, added, replaced, or two neighbours swapped. */
+function distance(a: string, b: string) {
+	let before: number[] = [];
+	let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
+	for (let i = 1; i <= a.length; i++) {
+		const row = [i];
+		for (let j = 1; j <= b.length; j++) {
+			row[j] = Math.min(row[j - 1] + 1, previous[j] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+			if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1);
 		}
-		if (used.size === phrase.length && (!best || quality > best.quality)) {
-			best = { at: [...used].map((i) => start + i).sort((a, b) => a - b), quality };
-		}
+		[before, previous] = [previous, row];
 	}
-	return best;
+	return previous[b.length];
 }
 
-export function createFinder<T extends Entry>(entries: T[], concepts: Record<string, Concept>) {
+const swapped = (a: string, b: string) => a.length === b.length && distance(a, b) === 1 && [...a].sort().join() === [...b].sort().join();
+
+/** Whether a word the engine does not know is a misspelling of a term word. */
+function misspells(typed: string, term: string) {
+	const squeeze = (word: string) => word.replace(/(.)\1+/g, '$1');
+	if (term.length >= 4 && squeeze(typed) === squeeze(term)) return true;
+	// Four letters or fewer are too close to each other: only two swapped letters ("slwo")
+	if (term.length < 5) return term.length === 4 && typed[0] === term[0] && swapped(typed, term);
+	if (typed[0] !== term[0] && !swapped(typed.slice(0, 2), term.slice(0, 2))) return false;
+	const allowed = term.length >= 9 ? 2 : 1;
+	return Math.abs(typed.length - term.length) <= allowed && distance(typed, term) <= allowed;
+}
+
+type Token = { word: string; clause: number; negated: boolean };
+type Found = { at: number[]; quality: number };
+
+export function createFinder<T extends Entry>(entries: T[], concepts: Record<string, Concept>, language: Language) {
+	const split = (term: string) => term.split(' ').filter((w) => !STOPWORDS.has(w));
+	const compile = (terms: string[]) => terms.map(split).filter((p) => p.length);
+
 	const compiled = Object.entries(concepts).map(([id, concept]) => ({
 		id,
-		// The stopwords of a term are dropped like those of the request
-		phrases: concept.terms.map((term) => term.split(' ').filter((w) => !STOPWORDS.has(w))).filter((p) => p.length),
+		phrases: compile(concept.terms),
 		rarity: Math.log(1 + entries.length / Math.max(1, entries.filter((e) => id in e.concepts).length)),
 	}));
+	const uncovered = language.uncovered.map((need) => ({ ...need, phrases: compile(need.terms) }));
+	const names = entries.map((entry) => compile([normalize(entry.name), ...(entry.aliases ?? [])]));
+	const breaks = new Set(language.clauseBreaks);
+	const negations = language.negations.map((n) => n.split(' '));
+	const negationWords = new Set(['without', 'sans', 'pas', 'no', 'not']);
+	const vague = new Set(language.vagueWords);
 
-	return function find(text: string, limit = 5): Match<T>[] {
-		const request = words(text.slice(0, 500));
-		if (!request.length) return [];
+	// A word that is written correctly is never "corrected" into another one
+	const known = new Set(language.commonWords);
+	for (const { phrases } of [...compiled, ...uncovered]) {
+		for (const word of phrases.flat()) if (!word.endsWith('*')) known.add(singular(word));
+	}
+
+	/** 1 for the word itself, less for a typo, 0 for no match. */
+	function wordScore(typed: string, term: string): number {
+		const prefix = term.endsWith('*');
+		const word = prefix ? term.slice(0, -1) : term;
+		if (prefix ? typed.startsWith(word) : singular(typed) === singular(word)) return 1;
+		if (!typed || known.has(singular(typed))) return 0;
+		if (!prefix) return misspells(singular(typed), singular(word)) ? 0.7 : 0;
+		// A misspelt beginning: compare as many letters as the stem has, give or take one
+		return word.length >= 6 && [-1, 0, 1].some((d) => misspells(typed.slice(0, word.length + d), word)) ? 0.7 : 0;
+	}
+
+	/** Where a phrase is found in the request: the positions and how exact the match is. */
+	function findPhrase(tokens: Token[], phrase: string[]): Found | undefined {
+		let best: Found | undefined;
+		const keep = (found: Found) => {
+			if (!best || found.quality > best.quality) best = found;
+		};
+		for (let start = 0; start < tokens.length; start++) {
+			const window = tokens.slice(start, start + phrase.length + 2);
+			const used = new Set<number>();
+			let quality = 1;
+			for (const term of phrase) {
+				let found = -1;
+				let score = 0;
+				window.forEach(({ word }, i) => {
+					const s = used.has(i) ? 0 : wordScore(word, term);
+					if (s > score) [found, score] = [i, s];
+				});
+				if (found < 0) break;
+				used.add(found);
+				quality = Math.min(quality, score);
+			}
+			if (used.size === phrase.length) keep({ at: [...used].map((i) => start + i).sort((a, b) => a - b), quality });
+			// Two words glued into one ("bruteforce")
+			if (phrase.length === 2 && window.length) {
+				const glued = wordScore(window[0].word, phrase.join(''));
+				if (glued) keep({ at: [start], quality: glued });
+			}
+		}
+		return best;
+	}
+
+	/** A longer phrase says more than a single word. */
+	const strength = (found: Found) => found.quality * (1 + 0.5 * (found.at.length - 1));
+	function strongest(tokens: Token[], refused: Token[], phrases: string[][]) {
+		let best: Found | undefined;
+		for (const phrase of phrases) {
+			// A term that holds the negation itself ("without reloading") reads the request as typed
+			const found = findPhrase(phrase.some((w) => negationWords.has(w)) ? tokens : refused, phrase);
+			if (found && (!best || strength(found) > strength(best))) best = found;
+		}
+		return best;
+	}
+
+	/** The request as words, with their clause and whether the person refuses them. */
+	function read(text: string): Token[] {
+		const tokens: Token[] = [];
+		let clause = 0;
+		for (const part of text.split(/[,.;:!?()\n]+/)) {
+			const words = normalize(part).split(' ').filter(Boolean);
+			let refusing = 0;
+			for (let i = 0; i < words.length; i++) {
+				const starts = (list: string[]) => list.every((w, j) => words[i + j] === w);
+				if (breaks.has(words[i])) {
+					clause++;
+					refusing = 0;
+					continue;
+				}
+				// "with" ends a refusal but stays in the same clause ("a contact form with upload")
+				if (words[i] === 'with' || words[i] === 'avec') refusing = 0;
+				const marker = negations.filter(starts).sort((a, b) => b.length - a.length)[0];
+				if (marker && !language.notNegations.some((n) => starts(n.split(' ')))) {
+					// The marker stays readable, the two meaningful words after it are refused
+					for (const word of marker) if (!STOPWORDS.has(word) || word === 'pas') tokens.push({ word, clause, negated: false });
+					i += marker.length - 1;
+					refusing = 2;
+					continue;
+				}
+				if (STOPWORDS.has(words[i])) continue;
+				tokens.push({ word: words[i], clause, negated: refusing > 0 });
+				refusing--;
+			}
+			clause++;
+		}
+		return tokens;
+	}
+
+	return function find(text: string, limit = 5): Answer<T> {
+		const tokens = read(text.slice(0, 500));
+		const refused = tokens.map((t) => (t.negated ? { ...t, word: '' } : t));
+		const rejectedWords = tokens.map((t) => (t.negated ? t : { ...t, word: '' }));
 
 		const hits = compiled.flatMap((concept) => {
-			let best: { at: number[]; quality: number } | undefined;
-			for (const phrase of concept.phrases) {
-				const found = findPhrase(request, phrase);
-				if (!found) continue;
-				const value = (f: { at: number[]; quality: number }) => f.quality * (1 + 0.5 * (f.at.length - 1));
-				if (!best || value(found) > value(best)) best = found;
-			}
-			// A longer phrase says more than a single word
-			return best ? [{ ...concept, at: best.at, strength: best.quality * (1 + 0.5 * (best.at.length - 1)) }] : [];
+			const found = strongest(tokens, refused, concept.phrases);
+			return found ? [{ ...concept, ...found }] : [];
 		});
+
+		// What no package covers: its clause then only yields the packages named in it
+		const missing = uncovered.flatMap((need) => {
+			if (need.unless?.some((id) => hits.some((hit) => hit.id === id))) return [];
+			const found = strongest(tokens, refused, need.phrases);
+			return found ? [{ label: need.label, clauses: found.at.map((i) => tokens[i].clause) }] : [];
+		});
+		const closed = new Set(missing.flatMap((need) => need.clauses));
 
 		const flat = ` ${normalize(text)} `;
-		const matches = entries.map((entry) => {
-			const found = hits.filter((hit) => entry.concepts[hit.id]);
-			let score = found.reduce((sum, hit) => sum + entry.concepts[hit.id] * hit.rarity * hit.strength, 0);
+		const refusals = names.map((list) => list.flatMap((name) => findPhrase(rejectedWords, name)?.at ?? []));
+		// Words that name a longer package are not a refusal of the shorter one ("Meta Box" is not "meta")
+		const refusedEntry = (index: number) =>
+			refusals[index].length > 0 &&
+			!refusals.some((other) => other.length > refusals[index].length && refusals[index].every((i) => other.includes(i)));
+		const scored = entries.flatMap((entry, index) => {
+			// Refused by name ("without Redis")
+			if (refusedEntry(index)) return [];
+			const named = names[index].map((name) => findPhrase(refused, name)).find(Boolean);
+			const usable = hits.filter((hit) => entry.concepts[hit.id] && (named || !hit.at.every((i) => closed.has(tokens[i].clause))));
+			let score = usable.reduce((sum, hit) => sum + entry.concepts[hit.id] * hit.rarity * strength(hit), 0);
 			// A package called by its Composer name is what was asked for
-			if (flat.includes(` pollora ${normalize(entry.name)} `)) {
-				score += 100;
-			}
-			return { entry, score };
+			const asked = flat.includes(` pollora ${normalize(entry.name)} `);
+			if (asked) score += 100;
+			const words = new Set(usable.flatMap((hit) => hit.at.map((i) => tokens[i].word)));
+			const sure =
+				asked || words.size > 1 || usable.some((hit) => hit.quality === 1 && hit.at.some((i) => !vague.has(tokens[i].word)));
+			return score > 0 ? [{ entry, score, sure }] : [];
 		});
 
-		const top = Math.max(0, ...matches.map((m) => m.score));
-		return matches
-			.filter((m) => m.score > 0 && m.score >= top * 0.3)
+		const top = Math.max(0, ...scored.map((m) => m.score));
+		const matches = scored
+			.filter((m) => m.score >= top * 0.3)
 			.sort((a, b) => b.score - a.score)
 			.slice(0, limit);
+
+		return {
+			matches: matches.map(({ entry, score }) => ({ entry, score })),
+			uncovered: missing.map((need) => need.label),
+			sure: matches[0]?.sure ?? false,
+		};
 	};
 }

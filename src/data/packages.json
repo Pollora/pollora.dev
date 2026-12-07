@@ -38,21 +38,21 @@
 			"concepts": { "roles": 3, "post-types": 1 }
 		},
 		{
-			"name": "object-cache", "title": "Object Cache", "repo": "object-cache", "category": "performance", "included": true, "standalone": true,
+			"name": "object-cache", "aliases": ["redis"], "title": "Object Cache", "repo": "object-cache", "category": "performance", "included": true, "standalone": true,
 			"summary": "A persistent Redis object cache for WordPress. Early release.",
 			"features": ["object-cache.php drop-in", "The site keeps running if Redis stops answering", "WP-CLI and Artisan commands"],
 			"docs": "/advanced/object-cache/",
 			"concepts": { "performance": 3, "redis": 3, "cache": 3, "database-load": 3 }
 		},
 		{
-			"name": "wp-rocket", "title": "WP Rocket", "repo": "wp-rocket", "category": "performance", "included": false, "standalone": false,
+			"name": "wp-rocket", "aliases": ["wp rocket"], "title": "WP Rocket", "repo": "wp-rocket", "category": "performance", "included": false, "standalone": false,
 			"summary": "Makes the WP Rocket plugin fit a Pollora project. It does not replace the plugin.",
 			"features": ["No .htaccess written unless you ask", "No WP_CACHE edit unless you ask"],
 			"docs": "/advanced/wp-rocket/",
 			"concepts": { "wp-rocket": 3, "cache": 1, "performance": 1 }
 		},
 		{
-			"name": "entity", "title": "Entity", "repo": "WordPressEntity", "category": "content", "included": true, "standalone": true,
+			"name": "entity", "aliases": ["custom post type"], "title": "Entity", "repo": "WordPressEntity", "category": "content", "included": true, "standalone": true,
 			"summary": "Custom post types and taxonomies with a fluent, typed API.",
 			"features": ["One method per option", "Generated labels", "Admin columns and filters"],
 			"docs": "/content/post-types/",
@@ -115,7 +115,7 @@
 			"concepts": { "assets": 3, "theme": 1 }
 		},
 		{
-			"name": "headless", "title": "Headless", "repo": "headless", "category": "api", "included": false, "standalone": true,
+			"name": "headless", "aliases": ["next js", "nextjs", "nuxt"], "title": "Headless", "repo": "headless", "category": "api", "included": false, "standalone": true,
 			"summary": "WordPress as a headless CMS for Next.js, Nuxt, Astro or any front end.",
 			"features": ["Public front locked, API secured and cached", "Draft preview and revalidation", "API tokens, CORS, redirects, SEO metadata and blocks as JSON"],
 			"concepts": { "headless": 3, "api-tokens": 3, "cors": 3, "preview": 3, "graphql": 3, "rest-api": 1 }
@@ -138,10 +138,10 @@
 			"name": "ai-visibility", "title": "AI Visibility", "repo": "AiVisibility", "category": "ai", "included": false, "standalone": true,
 			"summary": "Makes a site readable by AI engines and AI search.",
 			"features": ["/llms.txt and a Markdown version of each page", "AI crawler rules in robots.txt", "Identity files under /.well-known/"],
-			"concepts": { "ai-search": 3, "seo": 1 }
+			"concepts": { "ai-search": 3 }
 		},
 		{
-			"name": "mcp-connector", "title": "MCP Connector", "repo": "McpConnector", "category": "ai", "included": false, "standalone": true,
+			"name": "mcp-connector", "aliases": ["mcp", "claude"], "title": "MCP Connector", "repo": "McpConnector", "category": "ai", "included": false, "standalone": true,
 			"summary": "Lets an AI assistant such as Claude manage your content through MCP.",
 			"features": ["Posts, media and menus as MCP tools", "Built-in OAuth 2.1 provider", "Never beyond the user's WordPress permissions"],
 			"concepts": { "ai-assistant": 3, "mcp": 3, "ai": 2 }
@@ -161,14 +161,14 @@
 			"concepts": { "coding-agent": 3, "ai": 2, "mcp": 1 }
 		},
 		{
-			"name": "woocommerce", "title": "WooCommerce", "repo": "woocommerce", "category": "shop", "included": false, "standalone": false,
+			"name": "woocommerce", "aliases": ["woo commerce"], "title": "WooCommerce", "repo": "woocommerce", "category": "shop", "included": false, "standalone": false,
 			"summary": "WooCommerce in a Pollora project: Blade templates, routes and Laravel events.",
 			"features": ["Shop templates in Blade", "Route::wp('shop') and Route::wp('product')", "Orders and taxes as Laravel events"],
 			"docs": "/advanced/woocommerce/",
 			"concepts": { "ecommerce": 3 }
 		},
 		{
-			"name": "metabox", "title": "Meta Box", "repo": "metabox", "category": "shop", "included": false, "standalone": true,
+			"name": "metabox", "aliases": ["meta box"], "title": "Meta Box", "repo": "metabox", "category": "shop", "included": false, "standalone": true,
 			"summary": "Declare Meta Box fields, blocks and settings pages with a fluent API. Needs the Meta Box plugin.",
 			"features": ["Typed field classes", "Gutenberg blocks and settings pages"],
 			"concepts": { "meta-box-plugin": 3, "custom-fields": 2, "settings-page": 3, "blocks": 1 }
