@@ -155,7 +155,13 @@ test('an AI that writes code is not an AI that writes content', () => {
 	]) {
 		assert.equal(find(request)[0]?.entry.name, 'nectar', request);
 	}
-	assert.equal(find('an AI assistant that publishes my articles')[0]?.entry.name, 'mcp-connector');
+	for (const request of [
+		'an AI assistant that publishes my articles',
+		'AI assistant in the block editor to write my posts',
+		"I'm a developer, I want Claude to publish my articles",
+	]) {
+		assert.equal(find(request)[0]?.entry.name, 'mcp-connector', request);
+	}
 });
 
 test('every concept a package weighs exists, and every concept is used', () => {

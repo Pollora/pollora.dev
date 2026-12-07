@@ -12,7 +12,7 @@
 	"combinations": [
 		{
 			"terms": ["ai", "ia", "claude", "chatgpt", "llm", "assistant"],
-			"with": ["code", "coding", "coder", "codebase", "ide", "function", "functions", "fonction", "fonctions", "convention*", "my editor", "mon editeur", "developer*", "developpeur*", "repository"],
+			"with": ["code", "coding", "coder", "codebase", "ide", "function", "functions", "fonction", "fonctions", "convention*", "code editor", "editeur de code", "repository"],
 			"means": "coding-agent",
 			"not": "ai-assistant"
 		}
