@@ -361,6 +361,14 @@ Schedule::assertNotScheduled('send_survey');
 
 Nothing is scheduled and no handler is attached while faking; `Schedule::reset()` brings the real driver back.
 
+A test suite that puts WordPress's hooks back after each test, without the Pollora [`IsolatesWordPressHooks` trait](/advanced/testing/), removes some that the scheduler adds only once per process, and the scheduler still counts the handlers of `call()` as attached. With `pollora/schedule` releases after 1.0.6, call this once the hooks were put back:
+
+```php
+Schedule::restoreHooks();
+```
+
+The scheduler's own hooks come back. A handler whose hook is gone is not hooked again: declaring its event again attaches it. The hooks that a driver of your own added in `observe()` (`ReportsChanges`) are not restored. With the trait there is nothing to call.
+
 ## Drivers
 
 The driver is set in `config/schedule.php` (publish it with `php artisan vendor:publish --tag=pollora-schedule`) or with `POLLORA_SCHEDULE_DRIVER`. It decides where **every** event goes: `#[Schedule]`, `Schedule::event()`, and the `wp_schedule_event()` calls of WordPress, plugins and themes.
@@ -378,6 +386,18 @@ The driver is set in `config/schedule.php` (publish it with `php artisan vendor:
 // hooks that stay on WP-Cron whatever the driver
 'protected_hooks' => [],
 ```
+
+### Choosing the driver in code
+
+```php
+use Pollora\Schedule\Schedule;
+
+Schedule::driver('action-scheduler');
+```
+
+A call made in code wins over `config/schedule.php` and `POLLORA_SCHEDULE_DRIVER`, and the last call wins. Make it from a plugin, a theme or a service provider of your application. A `register()` method of another Composer package may run before Pollora reads the configuration, which then replaces its choice: call it from `boot()` there.
+
+With the `pollora/schedule` releases up to 1.1.1, a call made before anything had used the scheduler in the request could be replaced by the configured driver once the application had booted.
 
 A driver that is not available (Action Scheduler without a plugin that bundles it, a `sync` queue) leaves every event on WP-Cron, and `pollora:doctor` says so. Action Scheduler's own queue runner always stays on WP-Cron: handed to Action Scheduler, it would never run.
 
