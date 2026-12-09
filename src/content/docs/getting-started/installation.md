@@ -20,7 +20,7 @@ Welcome to Pollora! This guide will help you get a working installation up and r
 ## Current release
 
 Pollora's version numbers follow the Laravel release it is built on, so the
-current line is **13.45**, built on Laravel 13.45.
+current line is **13.46**, built on Laravel 13.46.
 
 Two packages carry that number: `pollora/pollora`, the skeleton
 `create-project` installs, and `pollora/framework`, which the skeleton requires.
@@ -29,7 +29,7 @@ number in its `composer.lock` — which is what `create-project` installs from,
 whatever constraint the `composer.json` carries. So one version number describes
 an install completely.
 
-The current release is **v13.45.4**, a stable release: a plain
+The current release is **v13.46.0**, a stable release: a plain
 `composer create-project pollora/pollora` installs it.
 
 ## Installation Methods
@@ -74,7 +74,7 @@ With `--ddev`, the CLI configures DDEV (WordPress project type, PHP 8.4, MariaDB
 | `--ver=VERSION` | Install a specific version or constraint (e.g. `13.35.0`, `^13.35`) |
 | `--stable` | Install the latest stable release instead of the latest pre-release |
 
-`pollora new` installs the latest release **including pre-releases**: today that is the stable v13.45.4, and a beta published after it would be picked up. Pass `--stable` to never get a pre-release, or `--ver` to pin an exact version.
+`pollora new` installs the latest release **including pre-releases**: today that is the stable v13.46.0, and a beta published after it would be picked up. Pass `--stable` to never get a pre-release, or `--ver` to pin an exact version.
 
 ### 2. Composer create-project
 
@@ -90,7 +90,7 @@ Either command will:
 2. Install all dependencies
 3. Automatically launch the LaunchPad setup process
 
-During the setup, you'll be prompted for:
+During the setup, you'll be prompted for what follows. Composer runs this step without a terminal: WordPress is then installed with [default values](#non-interactive-installation) if the database is already reachable, and otherwise the command to run next is shown.
 
 #### Environment Configuration (pollora:env:setup)
 
@@ -162,7 +162,9 @@ Available options:
 | `--theme` | Name of the theme to generate (defaults to `default`) |
 | `--install` | Suppress informational output for automated runs |
 
-Any option that is omitted will trigger its corresponding interactive prompt. This means you can mix CLI options and prompts — for example, provide the title and admin credentials via options while being prompted for language selection.
+In a terminal, any option that is omitted will trigger its corresponding interactive prompt. This means you can mix CLI options and prompts — for example, provide the title and admin credentials via options while being prompted for language selection.
+
+Without a terminal (a Composer script such as `create-project`, a CI job, a pipe) or with `--no-interaction`, nothing is asked: omitted options take their defaults and the `default` theme is generated. If you give no `--admin-password`, one is generated and printed once in the command's output, so keep that output private or pass your own.
 
 ## Web-based Installation
 
