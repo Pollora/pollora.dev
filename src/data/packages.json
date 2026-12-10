@@ -26,10 +26,10 @@
 		},
 		{
 			"name": "portcullis", "title": "Portcullis", "repo": "portcullis", "category": "security", "included": false, "standalone": true,
-			"summary": "Protects the WordPress login: two-factor authentication, secret URL, brute-force lockouts, no account enumeration.",
-			"features": ["Two-factor authentication, off by default", "Login served from a secret URL, 404 on wp-login.php and wp-admin", "Lockouts on the login screen, XML-RPC and application passwords"],
+			"summary": "Protects the WordPress login: two-factor authentication with passkeys, secret URL, brute-force lockouts, no account enumeration.",
+			"features": ["Two-factor authentication, off by default, with passkeys", "Login served from a secret URL, 404 on wp-login.php and wp-admin", "Lockouts on the login screen, XML-RPC and application passwords"],
 			"docs": "/advanced/login-security/",
-			"concepts": { "login-security": 3, "two-factor": 3, "hide-login": 3, "brute-force": 3, "user-enumeration": 3, "security": 2, "hacked": 1 }
+			"concepts": { "login-security": 3, "two-factor": 3, "passkey": 3, "hide-login": 3, "brute-force": 3, "user-enumeration": 3, "security": 2, "hacked": 1 }
 		},
 		{
 			"name": "roles", "title": "Roles", "repo": "roles", "category": "security", "included": true, "standalone": true,
