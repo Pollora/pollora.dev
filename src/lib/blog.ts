@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { newestFirst } from './post-order.mjs';
 import type { ImageMetadata } from 'astro';
 import olivierGorzalka from '../assets/authors/olivier-gorzalka.png';
 import polloraAvatar from '../assets/pollora-avatar.png';
@@ -13,10 +14,10 @@ export const categories: Record<Category, { label: string; plural: string; intro
 	roadmap: { label: 'Roadmap', plural: 'Roadmap', intro: 'Features being designed, before they ship. Feedback welcome.' },
 };
 
-/** Published posts, newest first. Drafts show in `astro dev` only. */
+/** Published posts, newest first (the higher version first on the same day). Drafts show in `astro dev` only. */
 export async function getPosts(): Promise<Post[]> {
 	const posts = await getCollection('blog', (p) => import.meta.env.DEV || !p.data.draft);
-	return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+	return posts.sort(newestFirst);
 }
 
 export type Author = {
