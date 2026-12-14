@@ -17,6 +17,8 @@ const cases = {
 	'Sign in to wp-admin with a passkey': ['portcullis'],
 	'connexion par Face ID ou empreinte digitale': ['portcullis'],
 	'WebAuthn security keys for editors': ['portcullis'],
+	'disable comments on my site': ['comb'],
+	'retirer les emoji de WordPress': ['comb'],
 	'my site got hacked, find malware': ['hornet'],
 	'audit de sécurité de mon WordPress': ['hornet'],
 	'Mon site est lent et fait trop de requêtes SQL': ['object-cache'],
