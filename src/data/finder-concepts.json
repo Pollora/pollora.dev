@@ -7,6 +7,7 @@
 	"security-headers": { "label": "security headers", "terms": ["security headers", "http headers", "entetes securit*", "entetes http", "csp", "content security policy", "hsts"] },
 	"alerts": { "label": "alerts", "terms": ["alert*", "alerte*", "notify me security", "slack", "pagerduty", "etre prevenu", "etre averti", "me previenne", "monitoring", "surveill*", "monitor"] },
 	"two-factor": { "label": "two-factor authentication", "terms": ["two factor", "2fa", "mfa", "double authentification", "double facteur", "deux facteurs", "otp"] },
+	"passkey": { "label": "passkeys", "terms": ["passkey*", "webauthn", "fido2", "security key*", "face id", "touch id", "windows hello", "biometric login", "cle d acces", "cles d acces", "connexion biometrique", "empreinte digitale", "fingerprint login"] },
 	"passwords": { "label": "passwords and sessions", "terms": ["password*", "mot de passe", "mots de passe", "breached password", "session expir*", "duree session"] },
 	"login-security": { "label": "login protection", "terms": ["login", "log in", "sign in", "connexion", "authentification", "wp login", "wp admin", "page connexion", "back office"] },
 	"hide-login": { "label": "hidden login URL", "terms": ["hide login", "hide wp admin", "hide wp login", "masquer connexion", "cacher connexion", "masquer wp admin", "cacher wp admin", "masquer wp login", "cacher wp login", "masquer admin", "cacher admin", "change login url", "custom login url", "changer url connexion", "url secrete", "secret url", "cacher page login", "masquer page login", "rename wp login"] },
