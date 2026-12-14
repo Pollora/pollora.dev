@@ -19,6 +19,13 @@ const cases = {
 	'WebAuthn security keys for editors': ['portcullis'],
 	'disable comments on my site': ['comb'],
 	'retirer les emoji de WordPress': ['comb'],
+	nettoyage: ['comb'],
+	clean: ['comb'],
+	cleanup: ['comb'],
+	'nettoyer mon WordPress': ['comb'],
+	'remove WordPress bloat': ['comb'],
+	'faire le ménage dans WordPress': ['comb'],
+	'nettoyer mon site piraté': ['hornet'],
 	'my site got hacked, find malware': ['hornet'],
 	'audit de sécurité de mon WordPress': ['hornet'],
 	'Mon site est lent et fait trop de requêtes SQL': ['object-cache'],
@@ -59,6 +66,7 @@ const unwanted = {
 	'ajouter un champ au profil utilisateur': ['debugbar'],
 	'automatically translate my theme': ['abilities'],
 	'migration de site': ['metabox-bridge'],
+	'clear the cache': ['comb'],
 };
 
 for (const [request, rejected] of Object.entries(unwanted)) {
