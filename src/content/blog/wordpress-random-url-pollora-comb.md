@@ -4,7 +4,6 @@ description: "A small package that trims what WordPress switches on by default. 
 metaDescription: "Comb turns off unused WordPress features: what it removes, what it changes, and why each default is on or off."
 date: 2026-12-14
 category: announcement
-draft: true
 ---
 
 WordPress 7.2 added a `/random/` URL to every site, which sends the visitor to a post picked at random. Nothing to enable: it came with the update. It can charm on a blog with years of archives. On most of the sites we build, nobody asked for it.
