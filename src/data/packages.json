@@ -38,6 +38,7 @@
 			"docs": "/advanced/roles-capabilities/",
 			"concepts": { "roles": 3, "post-types": 1 }
 		},
+		{"name": "comb", "title": "Comb", "repo": "comb", "category": "performance", "included": false, "standalone": true, "summary": "Turns off the WordPress features a site does not use. Early release.", "features": ["Shortlink, emoji script, self-pings and /random/ off by default", "Feeds, embeds, pings and comments off on demand", "wp comb status and Site Health"], "docs": "/advanced/comb/", "concepts": {"cleanup": 3, "performance": 1}},
 		{
 			"name": "object-cache", "aliases": ["redis"], "title": "Object Cache", "repo": "object-cache", "category": "performance", "included": true, "standalone": true,
 			"summary": "A persistent Redis object cache for WordPress. Early release.",
