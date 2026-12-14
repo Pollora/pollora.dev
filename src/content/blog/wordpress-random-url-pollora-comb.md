@@ -1,15 +1,17 @@
 ---
-title: "From /random/ to Comb: turning off what your WordPress site does not use"
-description: "WordPress 7.2 gives every site a /random/ URL, switched on by default. Turning it off properly takes one filter and one extra step, and it led us to write Comb."
+title: "Nobody asked for /random/: how one URL led us to Comb"
+description: "WordPress 7.2 gave every site a /random/ URL, without asking. Turning it off takes one filter, plus the step everyone forgets. It also pushed us to write Comb."
 metaDescription: "What the WordPress 7.2 /random/ URL does, how to turn it off without leaving stale rewrite rules, and the Comb package it led to."
 date: 2026-12-14
 category: announcement
 draft: true
 ---
 
-Since WordPress 7.2, released on December 8, your site answers at `/random/` by sending the visitor to **a post picked at random**. You did not have to enable anything. For most of the sites we build, a company site or a shop, nobody asked for that URL.
+Your client’s law firm now has a “surprise me” button. So does the online shop, the town hall and the three-page site you shipped years ago. Since WordPress 7.2, released on December 8, `/random/` sends any visitor to **a post picked at random**. You did not enable it. It came with the update.
 
-Switching it off looked like a one-line job. It is nearly that, and it made us look at everything else WordPress turns on without being asked. The result is [Comb](https://github.com/Pollora/comb), a small package that works on a classic WordPress, on Bedrock and on Pollora.
+On a personal blog with fifteen years of archives, that can be charming. On most of the sites we build, we are still waiting for the client who asks for it.
+
+Switching it off looked like a one-line job. It is nearly that, and it sent us looking at everything else WordPress turns on without being asked. The result is [Comb](https://github.com/Pollora/comb), a small package that works on a classic WordPress, on Bedrock and on Pollora.
 
 ## What /random/ does
 
@@ -22,11 +24,11 @@ It goes further than one URL:
 - **The base is translated** and can be renamed under Settings › Permalinks. On a French site it is `/aléatoire/`.
 - **A published page** at `/random/` takes precedence.
 
-The default was debated in the comments of the developer note, performance included. The released code answers that last point with care: instead of sorting the whole posts table, it looks up 50 random IDs by primary key and picks an eligible post among them, falling back to a random sort, cached for ten minutes, only when eligible posts are rare.
+The comments under the developer note did not all applaud the default, and performance was one of the worries. On that point, credit where it is due, the released code is careful: instead of sorting the whole posts table, it looks up 50 random IDs by primary key and picks an eligible post among them, falling back to a random sort, cached for ten minutes, only when eligible posts are rare.
 
-So this is not a disaster. It remains a public URL that no cache keeps: **each visit reaches PHP** and runs WordPress to produce a redirect. If nobody on your site needs it, there is no reason to serve it.
+So your database will survive. It is still a public URL that no cache keeps: **each visit reaches PHP** and boots WordPress, all to say “go read this instead”. Bots are very patient visitors. If nobody on your site needs it, there is no reason to serve it.
 
-## Turning it off, and the step that is easy to miss
+## Turning it off, and the step everyone forgets
 
 WordPress provides a filter. Put it in a must-use plugin, so that it does not depend on the theme:
 
@@ -34,15 +36,15 @@ WordPress provides a filter. Put it in a must-use plugin, so that it does not de
 add_filter( 'wp_enable_random_content_redirect', '__return_false' );
 ```
 
-Then **save Settings › Permalinks once**, or run `wp rewrite flush`. The rewrite rules are stored in the database. With the filter alone, the old rule is still there, and in our test `/random/` answered **200 with a copy of the home page**. After the flush, it answers 404.
+Then **save Settings › Permalinks once**, or run `wp rewrite flush`. The rewrite rules are stored in the database. With the filter alone, the old rule is still there, and in our test `/random/` answered **200 with a copy of the home page**. You wanted one URL less, you got a second home page. After the flush, it answers 404.
 
-A server rule that blocks `/random/` is not enough either: the base changes with the language of the site, and `/?random=1` works without it.
+Tempted to block it in the server configuration instead? That is not enough: the base changes with the language of the site, and `/?random=1` works without it.
 
 ## From one filter to a package
 
-Once a filter lives in a must-use plugin, the next one follows. WordPress has a long list of features that are on by default and unused on many sites: the shortlink in the page head, the emoji script, the pingbacks a site sends to itself. Each project tends to collect its own snippets, copied from the previous one, and few of them remember to flush the rules.
+You know how this goes. One filter lands in a must-use plugin. Then the shortlink in the page head joins it, then the emoji script, then the pingbacks your site solemnly sends to itself. A year later the file is called `cleanup.php`, it has been copied into six projects, no two copies match, and good luck finding one that flushes the rules.
 
-Comb gathers them into modules, with one rule for the defaults: **a module is on only when nothing we know of breaks without what it removes**.
+Comb is that file, written once and tested. It sorts the removals into modules, with one rule for the defaults: **a module is on only when nothing we know of breaks without what it removes**.
 
 On by default:
 
@@ -89,6 +91,6 @@ Security settings are not Comb's job. Hiding the version, XML-RPC and security h
 
 - Comb is at **0.1**: settings and commands can still change before 1.0. Pin the version.
 - It needs PHP 8.3 and WordPress 6.9 or later.
-- Read the table of modules before turning on an optional one: a podcast app needs your feeds.
+- Read the table of modules before turning on an optional one. “Nobody uses RSS” is a sentence podcast apps would like a word about.
 
 The [documentation](https://github.com/Pollora/documentation/blob/main/comb.md) lists every option. If Comb turns off something your site needed, or misses something it should remove, [open an issue](https://github.com/Pollora/comb/issues).
