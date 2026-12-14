@@ -66,4 +66,4 @@ Security is not Comb's job. Hiding the version, XML-RPC and security headers bel
 - Comb is at **0.1**: settings and commands can still change before 1.0. Pin the version.
 - It needs PHP 8.3 and WordPress 6.9 or later. The `/random/` module applies from 7.2.
 
-The [documentation](https://github.com/Pollora/documentation/blob/main/comb.md) lists every option. If Comb turns off something your site needed, or misses something it should remove, [open an issue](https://github.com/Pollora/comb/issues).
+The [documentation](/advanced/comb/) lists every option. If Comb turns off something your site needed, or misses something it should remove, [open an issue](https://github.com/Pollora/comb/issues).
