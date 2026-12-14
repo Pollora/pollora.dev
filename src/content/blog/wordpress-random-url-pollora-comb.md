@@ -11,69 +11,35 @@ WordPress 7.2 added a `/random/` URL to every site, which sends the visitor to a
 
 Turning it off made us look at everything else WordPress switches on by default, and at the cleanup snippets we had been copying from project to project. [Comb](https://github.com/Pollora/comb) is the result: one package for a classic WordPress, Bedrock or Pollora, with nothing to activate.
 
+## What Comb tidies up
+
+The removals fall into four families.
+
+**What your pages carry around.** WordPress adds to every page things visitors never see: a shortlink that gives the page a second address, a pointer to the REST API, links to a handful of secondary feeds, a header announcing that WordPress handled a redirect, and a script that draws emoji for browsers that cannot, when current ones can. Comb takes them out. Nothing is closed: the REST API still works and your main feed stays.
+
+**URLs you did not ask for, or would like nicer.** `/random/` goes, because it is a public address no cache keeps: every visit, bots included, runs WordPress and queries the database. In the other direction, Comb can turn `/?s=coffee` into `/search/coffee/`.
+
+**Conversations nobody is having.** Link to one of your own posts and WordPress 7.1 and later will happily approve the resulting pingback, so your site ends up commenting under its own articles. Comb stops that. If your site takes no comments or uses no ping service, it can also close those for good, menus and widgets included.
+
+**Content that others can reuse.** Feeds and embeds let other people and other tools pick up what you publish. That is precisely why Comb leaves them alone until you say otherwise.
+
 ## One rule for the defaults
 
 **A module is on by default only when nothing we know of breaks without what it removes.** Everything that someone or something may rely on waits for you to turn it on.
 
-## On by default
+| Module | Default | What changes | Keep in mind |
+|---|---|---|---|
+| `head_links` | On | No shortlink, REST API link, comments or archive feed links, or `X-Redirect-By` header | The API and the main feed link stay |
+| `emoji` | On | No emoji detection script or styles on the site | Feeds, emails and the administration keep theirs |
+| `self_pings` | On | No pingback from your posts to your own site | Pingbacks to other sites still go out |
+| `random_content` | On | `/random/` and `/?random=1` no longer redirect | WordPress 7.2 and later |
+| `feeds` | Off | RSS, RDF and Atom feeds answer a 404 | Aggregators and podcast apps read them |
+| `embeds` | Off | Other sites can no longer embed your posts | You can still embed YouTube and others |
+| `pings` | Off | No pingbacks or trackbacks, sent or received, and no request to the media links of a post on publication | For sites that use no ping service |
+| `comments` | Off | Comments closed, their menus and widgets gone | WooCommerce reviews stay |
+| `nice_search` | Off | `/?s=terms` redirects to `/search/terms/`, also in Yoast SEO | Caches and analytics see a new URL |
 
-### The /random/ redirect
-
-**What changes:** `/random/` and its variants (`/random/category/news/`, `/?random=1`) stop redirecting.
-
-**Why:** it is a public URL that no cache keeps, so every visit, bots included, runs WordPress and queries the database. If nobody on your site uses it, there is no reason to serve it.
-
-If you would rather do it by hand, the filter is `wp_enable_random_content_redirect`. Then save Settings › Permalinks once: without that, the stored rule stays, and in our test `/random/` answered with a copy of the home page. Comb does the flush for you.
-
-### Extra links in the page head
-
-**What changes:** the shortlink, the link to the REST API, the links to the comments, category, tag, author and search feeds, and the `X-Redirect-By: WordPress` header are gone.
-
-**Why:** visitors never see them, and on most sites nothing reads them. The shortlink gives each page a second address, and the header only announces which software answered. **Nothing is closed:** the REST API still works, the feeds still answer and the main feed link stays.
-
-### The emoji script
-
-**What changes:** WordPress no longer adds its emoji detection script and styles to your pages.
-
-**Why:** they replace emoji with images for browsers that cannot draw them, and current browsers can. Feeds and emails keep their images. The administration keeps its script unless you ask otherwise.
-
-### Pingbacks to yourself
-
-**What changes:** when a post links to another post of your site, no pingback is sent. Pingbacks to other sites still go out.
-
-**Why:** WordPress 7.1 and later approve these on their own, so your site ends up commenting under its own posts.
-
-## Off until you ask
-
-### Feeds
-
-**What changes:** RSS, RDF and Atom feeds answer a 404.
-
-**Why it is off:** aggregators and podcast apps read them. Turn it on when you know nobody does.
-
-### Embeds
-
-**What changes:** other sites can no longer embed your posts. You can still embed YouTube or another site in yours.
-
-**Why it is off:** someone may be embedding your content today.
-
-### Pings
-
-**What changes:** no pingbacks or trackbacks, sent or received. WordPress also stops querying every media link of a post when you publish it.
-
-**Why it is off:** some sites still use ping services. If yours does not, this removes a source of spam and a few outgoing requests.
-
-### Comments
-
-**What changes:** comments are closed and their menus and widgets disappear. WooCommerce reviews stay.
-
-**Why it is off:** whether a site takes comments is an editorial choice, not ours.
-
-### Readable search URLs
-
-**What changes:** `/?s=coffee` moves to `/search/coffee/` with a permanent redirect, and Yoast SEO advertises the new address.
-
-**Why it is off:** the URL is nicer, but your caches and analytics will see a new one.
+One detail if you only want to get rid of `/random/` by hand: the filter is `wp_enable_random_content_redirect`, but you also have to save Settings › Permalinks once. Without that, the stored rule stays, and in our test `/random/` answered with a copy of the home page. Comb takes care of it.
 
 ## Using it
 
