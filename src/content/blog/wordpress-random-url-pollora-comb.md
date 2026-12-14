@@ -1,71 +1,79 @@
 ---
-title: "Nobody asked for /random/: how one URL led us to Comb"
-description: "WordPress 7.2 gave every site a /random/ URL, without asking. Turning it off takes one filter, plus the step everyone forgets. It also pushed us to write Comb."
-metaDescription: "What the WordPress 7.2 /random/ URL does, how to turn it off without leaving stale rewrite rules, and the Comb package it led to."
+title: "Comb: turn off what your WordPress site does not use"
+description: "A small package that trims what WordPress switches on by default. What it removes, what it changes, and why we chose each default."
+metaDescription: "Comb turns off unused WordPress features: what it removes, what it changes, and why each default is on or off."
 date: 2026-12-14
 category: announcement
 draft: true
 ---
 
-Your client’s law firm now has a “surprise me” button. So does the online shop, the town hall and the three-page site you shipped years ago. Since WordPress 7.2, released on December 8, `/random/` sends any visitor to **a post picked at random**. You did not enable it. It came with the update.
+WordPress 7.2 added a `/random/` URL to every site, which sends the visitor to a post picked at random. Nothing to enable: it came with the update. It can charm on a blog with years of archives. On most of the sites we build, nobody asked for it.
 
-On a personal blog with fifteen years of archives, that can be charming. On most of the sites we build, we are still waiting for the client who asks for it.
+Turning it off made us look at everything else WordPress switches on by default, and at the cleanup snippets we had been copying from project to project. [Comb](https://github.com/Pollora/comb) is the result: one package for a classic WordPress, Bedrock or Pollora, with nothing to activate.
 
-Switching it off looked like a one-line job. It is nearly that, and it sent us looking at everything else WordPress turns on without being asked. The result is [Comb](https://github.com/Pollora/comb), a small package that works on a classic WordPress, on Bedrock and on Pollora.
+## One rule for the defaults
 
-## What /random/ does
+**A module is on by default only when nothing we know of breaks without what it removes.** Everything that someone or something may rely on waits for you to turn it on.
 
-The [developer note](https://make.wordpress.org/core/2026/11/05/your-content-is-going-to-get-more-random/) presents it as a way to discover content. A request to `/random/` answers with a **302 redirect** to a published post, with no-cache headers and `X-Robots-Tag: noindex, follow`.
+## On by default
 
-It goes further than one URL:
+### The /random/ redirect
 
-- **Archives** get their own: `/random/category/news/`, `/random/author/jane/`.
-- **Custom post types** join in when they are publicly queryable and have an archive, unless they register with `'randomable' => false`. On a WooCommerce site, that includes `/random/shop/`.
-- **The base is translated** and can be renamed under Settings › Permalinks. On a French site it is `/aléatoire/`.
-- **A published page** at `/random/` takes precedence.
+**What changes:** `/random/` and its variants (`/random/category/news/`, `/?random=1`) stop redirecting.
 
-The comments under the developer note did not all applaud the default, and performance was one of the worries. On that point, credit where it is due, the released code is careful: instead of sorting the whole posts table, it looks up 50 random IDs by primary key and picks an eligible post among them, falling back to a random sort, cached for ten minutes, only when eligible posts are rare.
+**Why:** it is a public URL that no cache keeps, so every visit, bots included, runs WordPress and queries the database. If nobody on your site uses it, there is no reason to serve it.
 
-So your database will survive. It is still a public URL that no cache keeps: **each visit reaches PHP** and boots WordPress, all to say “go read this instead”. Bots are very patient visitors. If nobody on your site needs it, there is no reason to serve it.
+If you would rather do it by hand, the filter is `wp_enable_random_content_redirect`. Then save Settings › Permalinks once: without that, the stored rule stays, and in our test `/random/` answered with a copy of the home page. Comb does the flush for you.
 
-## Turning it off, and the step everyone forgets
+### Extra links in the page head
 
-WordPress provides a filter. Put it in a must-use plugin, so that it does not depend on the theme:
+**What changes:** the shortlink, the link to the REST API, the links to the comments, category, tag, author and search feeds, and the `X-Redirect-By: WordPress` header are gone.
 
-```php
-add_filter( 'wp_enable_random_content_redirect', '__return_false' );
-```
+**Why:** visitors never see them, and on most sites nothing reads them. The shortlink gives each page a second address, and the header only announces which software answered. **Nothing is closed:** the REST API still works, the feeds still answer and the main feed link stays.
 
-Then **save Settings › Permalinks once**, or run `wp rewrite flush`. The rewrite rules are stored in the database. With the filter alone, the old rule is still there, and in our test `/random/` answered **200 with a copy of the home page**. You wanted one URL less, you got a second home page. After the flush, it answers 404.
+### The emoji script
 
-Tempted to block it in the server configuration instead? That is not enough: the base changes with the language of the site, and `/?random=1` works without it.
+**What changes:** WordPress no longer adds its emoji detection script and styles to your pages.
 
-## From one filter to a package
+**Why:** they replace emoji with images for browsers that cannot draw them, and current browsers can. Feeds and emails keep their images. The administration keeps its script unless you ask otherwise.
 
-You know how this goes. One filter lands in a must-use plugin. Then the shortlink in the page head joins it, then the emoji script, then the pingbacks your site solemnly sends to itself. A year later the file is called `cleanup.php`, it has been copied into six projects, no two copies match, and good luck finding one that flushes the rules.
+### Pingbacks to yourself
 
-Comb is that file, written once and tested. It sorts the removals into modules, with one rule for the defaults: **a module is on only when nothing we know of breaks without what it removes**.
+**What changes:** when a post links to another post of your site, no pingback is sent. Pingbacks to other sites still go out.
 
-On by default:
+**Why:** WordPress 7.1 and later approve these on their own, so your site ends up commenting under its own posts.
 
-| Module | What goes |
-|---|---|
-| `random_content` | The `/random/` redirect. The rewrite rules are flushed once, for you. |
-| `head_links` | The shortlink, the REST API discovery link, the extra feed links and `X-Redirect-By`. The API and the main feed link stay. |
-| `emoji` | The emoji detection script and styles. |
-| `self_pings` | Pingbacks from a post to another post of the same site. |
+## Off until you ask
 
-Off until you ask, because something may rely on them:
+### Feeds
 
-| Module | What goes |
-|---|---|
-| `feeds` | RSS, RDF and Atom feeds. |
-| `embeds` | Other sites can no longer embed yours. You can still embed YouTube and others. |
-| `pings` | Pingbacks and trackbacks, sent and received. |
-| `comments` | Comments and their menus. WooCommerce reviews stay. |
-| `nice_search` | `/?s=terms` moves to `/search/terms/`. |
+**What changes:** RSS, RDF and Atom feeds answer a 404.
 
-A module only adds and removes WordPress hooks: no output buffer, no rewriting of your HTML and no database query on each request.
+**Why it is off:** aggregators and podcast apps read them. Turn it on when you know nobody does.
+
+### Embeds
+
+**What changes:** other sites can no longer embed your posts. You can still embed YouTube or another site in yours.
+
+**Why it is off:** someone may be embedding your content today.
+
+### Pings
+
+**What changes:** no pingbacks or trackbacks, sent or received. WordPress also stops querying every media link of a post when you publish it.
+
+**Why it is off:** some sites still use ping services. If yours does not, this removes a source of spam and a few outgoing requests.
+
+### Comments
+
+**What changes:** comments are closed and their menus and widgets disappear. WooCommerce reviews stay.
+
+**Why it is off:** whether a site takes comments is an editorial choice, not ours.
+
+### Readable search URLs
+
+**What changes:** `/?s=coffee` moves to `/search/coffee/` with a permanent redirect, and Yoast SEO advertises the new address.
+
+**Why it is off:** the URL is nicer, but your caches and analytics will see a new one.
 
 ## Using it
 
@@ -74,23 +82,23 @@ composer require pollora/comb
 wp comb status
 ```
 
-There is nothing to activate. On a classic WordPress or Bedrock, you change the defaults in `wp-config.php`:
+`wp comb status` lists each module and its state. On a classic WordPress or Bedrock, you change the defaults in `wp-config.php`:
 
 ```php
 define( 'COMB_CONFIG', [
     'feeds'    => true,
     'comments' => true,
+    'emoji'    => false, // keep the emoji script
 ] );
 ```
 
-On Pollora, publish `config/pollora/comb.php` with `php artisan vendor:publish --tag=comb-config`. Want `/random/` back? Set `'random_content' => false`, and the rules are flushed again.
+On Pollora, publish `config/pollora/comb.php` with `php artisan vendor:publish --tag=comb-config`.
 
-Security settings are not Comb's job. Hiding the version, XML-RPC and security headers belong to [Hornet](/advanced/security/); the login screen and application passwords belong to [Portcullis](/advanced/login-security/).
+Security is not Comb's job. Hiding the version, XML-RPC and security headers belong to [Hornet](/advanced/security/); the login screen and application passwords belong to [Portcullis](/advanced/login-security/).
 
 ## Know before you install
 
 - Comb is at **0.1**: settings and commands can still change before 1.0. Pin the version.
-- It needs PHP 8.3 and WordPress 6.9 or later.
-- Read the table of modules before turning on an optional one. “Nobody uses RSS” is a sentence podcast apps would like a word about.
+- It needs PHP 8.3 and WordPress 6.9 or later. The `/random/` module applies from 7.2.
 
 The [documentation](https://github.com/Pollora/documentation/blob/main/comb.md) lists every option. If Comb turns off something your site needed, or misses something it should remove, [open an issue](https://github.com/Pollora/comb/issues).
