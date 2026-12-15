@@ -4,7 +4,6 @@ description: "An open source plugin that connects WordPress to Meilisearch: your
 metaDescription: "MeiliScout connects WordPress to Meilisearch: instant, relevant search, faceted listings, suggestions and search weights. Open source, MIT, no theme change."
 date: 2026-12-15
 category: announcement
-draft: true
 ---
 
 WordPress search has always been a `LIKE` query. It works, until the catalogue grows, until visitors expect results as they type, or until someone asks why the page they wanted is on page three. [Meilisearch](https://www.meilisearch.com/) is an open source search engine built for exactly that: relevance, ranking rules, typo tolerance and speed are its strengths. What was missing was the bridge to WordPress.
