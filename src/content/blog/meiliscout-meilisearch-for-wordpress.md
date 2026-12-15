@@ -57,6 +57,16 @@ A search field that suggests posts, products and terms as visitors type, asked s
 - **Zero-downtime reindexing**: a full indexation builds new indexes beside the old ones and switches when done.
 - **WP-CLI** commands (`wp meiliscout index`, `status`, `check-queries`...) and export and import of the configuration.
 
+## Why Meilisearch, and not Elasticsearch or Algolia
+
+WordPress already has bridges to Elasticsearch and Algolia. We chose Meilisearch for what it is like to work with, day after day.
+
+- **Elasticsearch** is a search and analytics engine built for scale. It can power a site search, but tuning it for visitors takes cluster know-how and a query language of its own.
+- **Algolia** set the standard for instant search, with an API that is easy to pick up. It is proprietary and hosted only, and billed on usage.
+- **Meilisearch** was inspired by Algolia: the same kind of simple API, relevance and typo tolerance that work out of the box, and results as fast as visitors type. It is open source, so you host it yourself or use Meilisearch Cloud.
+
+Speed and relevance are Meilisearch's job, and its team documents how it [compares to the alternatives](https://www.meilisearch.com/docs/learn/resources/comparison_to_alternatives). MeiliScout's job is to let WordPress use it without giving anything up.
+
 ## Does it need Pollora?
 
 No. MeiliScout is a WordPress plugin. It installs from a zip or with Composer, and also fits Pollora and Bedrock projects. It needs PHP 8.3 or later, WordPress 6.6 or later (6.9 for the filterable listings) and a Meilisearch 1.x instance with an admin key, hosted by you or on Meilisearch Cloud.
@@ -67,4 +77,8 @@ composer require pollora/meiliscout
 
 ## Open source, built in the open
 
-MeiliScout is released under the MIT licence, and its contributors are listed on the site. Read the [documentation](https://meiliscout.pollora.dev/docs/), download the zip or open an issue or a pull request on [GitHub](https://github.com/Pollora/MeiliScout). If your WordPress search could do better, tell us what you would like it to find first.
+MeiliScout is released under the MIT licence. Read the [documentation](https://meiliscout.pollora.dev/docs/), download the zip or open an issue or a pull request on [GitHub](https://github.com/Pollora/MeiliScout). If your WordPress search could do better, tell us what you would like it to find first.
+
+## Need a hand with search?
+
+MeiliScout is built and maintained by [AmphiBee](https://amphibee.fr), the WordPress and Laravel agency behind Pollora. If you want Meilisearch running on a site in production, from hosting and indexing to search weights and filterable listings, [talk to AmphiBee](https://amphibee.fr/contact).
