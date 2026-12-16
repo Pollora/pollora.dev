@@ -51,3 +51,11 @@ tant que le passage en `Content-Security-Policy` n'est pas fait).
 - La console de Claude in Chrome ne remonte pas les violations de CSP : pour les mesurer, écouter
   l'événement `securitypolicyviolation` installé avant le chargement de la page (Puppeteer,
   `evaluateOnNewDocument`).
+
+## Skills publics (`/ai/SKILL.md`)
+
+Les skills de `src/content/skills/` sont des copies de `resources/boost/skills` de Nectar, au
+dernier tag publié (noté dans `src/data/skills.json`). Après chaque release de Nectar :
+`npm run sync-skills -- <chemin-de-nectar>` (après un `git fetch --tags` dans Nectar). Un skill se
+corrige dans Nectar, jamais dans la copie du site. `/ai/SKILL.md` est généré au build depuis leurs
+en-têtes (`src/lib/skills.ts`).
