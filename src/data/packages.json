@@ -146,7 +146,22 @@
 			"name": "mcp-connector", "aliases": ["mcp", "claude"], "title": "MCP Connector", "repo": "McpConnector", "category": "ai", "included": false, "standalone": true,
 			"summary": "Lets an AI assistant such as Claude manage your content through MCP.",
 			"features": ["Posts, media and menus as MCP tools", "Built-in OAuth 2.1 provider", "Never beyond the user's WordPress permissions"],
+			"docs": "/advanced/mcp-connector/",
 			"concepts": { "ai-assistant": 3, "mcp": 3, "ai": 2 }
+		},
+		{
+			"name": "content-abilities", "title": "Content Abilities", "repo": "content-abilities", "category": "ai", "included": false, "standalone": true,
+			"summary": "Posts, taxonomies, media, menus and options as abilities for AI agents, on any WordPress.",
+			"features": ["Content abilities for the Abilities API and MCP", "Classic WordPress, Bedrock and Pollora", "Each ability checks the current user's capabilities"],
+			"docs": "/advanced/mcp-connector/#use-the-abilities-in-your-own-plugin",
+			"concepts": { "abilities": 2, "mcp": 1, "ai": 1, "automation": 1 }
+		},
+		{
+			"name": "oauth-server", "title": "OAuth Server", "repo": "oauth-server", "category": "ai", "included": false, "standalone": true,
+			"summary": "An OAuth 2.1 authorization server for your plugin, with PKCE and token rotation.",
+			"features": ["Mandatory PKCE, refresh token rotation, revocation", "Dynamic client registration with a rate limit", "Classic WordPress, Bedrock and Pollora"],
+			"docs": "/advanced/mcp-connector/#add-oauth-to-your-own-plugin",
+			"concepts": { "api-tokens": 2, "mcp": 1 }
 		},
 		{
 			"name": "abilities", "title": "Abilities", "repo": "abilities", "category": "ai", "included": true, "standalone": true,

@@ -49,6 +49,7 @@ rewrite_links() {
     -e 's|\(local-environments\.md(#[^)]*)?\)|(/getting-started/local-environments/\1)|g' \
     -e 's|\(translations\.md(#[^)]*)?\)|(/core-concepts/translations/\1)|g' \
     -e 's|\(abilities\.md(#[^)]*)?\)|(/advanced/abilities/\1)|g' \
+    -e 's|\(mcp-connector\.md(#[^)]*)?\)|(/advanced/mcp-connector/\1)|g' \
     -e 's|\(wp-rest-api\.md(#[^)]*)?\)|(/advanced/rest-api/\1)|g' \
     -e 's|\(schedule-events\.md(#[^)]*)?\)|(/advanced/scheduling/\1)|g' \
     -e 's|\(modules\.md(#[^)]*)?\)|(/advanced/modules/\1)|g' \
@@ -161,6 +162,7 @@ sync_file "patterns.md" "blocks/patterns.md" "Block Patterns" "Register WordPres
 # Advanced
 sync_file "wp-rest-api.md" "advanced/rest-api.md" "REST API" "Build WordPress REST API endpoints in Pollora with the WpRestRoute attribute: define routes and methods, and control access with permission classes." 1
 sync_file "abilities.md" "advanced/abilities.md" "Abilities" "Declare WordPress abilities in Pollora with an attribute or a facade, with permissions and input schemas, so AI agents and MCP clients can use your site." 2
+sync_file "mcp-connector.md" "advanced/mcp-connector.md" "MCP Connector" "Let Claude manage a WordPress site over MCP with OAuth 2.1, on classic WordPress, Bedrock or Pollora: the plugin, the content abilities and the OAuth server library." 2.5
 sync_file "schedule-events.md" "advanced/scheduling.md" "Scheduling" "Schedule recurring WordPress tasks in Pollora with PHP attributes: the Every enum, custom intervals, hook names and arguments, without WP-Cron boilerplate." 3
 sync_file "media.md" "advanced/media.md" "Media Storage" "Keep the WordPress media library on any Laravel disk (S3, R2, MinIO) in Pollora, declare image sizes in PHP, and sign private files." 3.5
 sync_file "modules.md" "advanced/modules.md" "Modules" "Organize a Pollora project with Laravel Modules: when to choose a module over a WordPress plugin, and how to create, enable and auto-discover modules." 4
