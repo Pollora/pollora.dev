@@ -151,7 +151,7 @@
 		{
 			"name": "abilities", "title": "Abilities", "repo": "abilities", "category": "ai", "included": true, "standalone": true,
 			"summary": "Declare abilities that AI agents and automation tools can discover and call.",
-			"features": ["Fluent API over the WordPress Abilities API", "Input schemas and permissions"],
+			"features": ["Fluent API over the WordPress Abilities API", "Input schemas and permissions", "Exposure policy for abilities shipped by a library", "One copy serves every plugin that bundles the package"],
 			"docs": "/advanced/abilities/",
 			"concepts": { "abilities": 3, "automation": 2, "mcp": 1, "ai": 1 }
 		},
