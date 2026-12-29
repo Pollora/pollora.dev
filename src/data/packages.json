@@ -14,7 +14,7 @@
 		{
 			"name": "framework", "title": "Framework", "repo": "framework", "category": "code", "included": true, "standalone": false, "base": true,
 			"summary": "WordPress running inside Laravel: Laravel routing, controllers, Blade and Eloquent.",
-			"features": ["Route::wp() on WordPress conditional tags", "Blade themes with Vite", "Modules, Artisan generators and pollora:doctor"],
+			"features": ["Route::wp() on WordPress conditional tags", "Blade themes with Vite", "Modules, Artisan generators and pollora:doctor", "Abilities: pollora:make:ability and pollora:abilities:list"],
 			"docs": "/why/",
 			"concepts": { "routing": 3, "blade": 3, "laravel": 3, "modules": 3, "theme": 2, "eloquent": 1, "blocks": 1, "new-project": 1, "diagnostics": 1 }
 		},
@@ -173,7 +173,7 @@
 		{
 			"name": "nectar", "title": "Nectar", "repo": "nectar", "category": "ai", "included": false, "standalone": false, "dev": true,
 			"summary": "Gives AI coding agents the context to write correct Pollora code.",
-			"features": ["Guidelines and agent skills on Laravel Boost", "MCP tools that read your live project"],
+			"features": ["Guidelines and agent skills on Laravel Boost", "Read-only MCP tools on your live project: doctor, abilities, blocks, meta and roles"],
 			"docs": "/nectar/overview/",
 			"concepts": { "coding-agent": 3, "ai": 2, "mcp": 1 }
 		},
@@ -247,8 +247,8 @@
 		{
 			"name": "meiliscout", "title": "MeiliScout", "repo": "MeiliScout", "category": "performance", "included": false, "standalone": true,
 			"summary": "Site search, filterable listings and suggestions served by Meilisearch.",
-			"features": ["WP_Query and get_terms() answered by Meilisearch", "Search field with suggestions as you type", "Filterable listings in blocks or PHP", "Needs a Meilisearch server"],
-			"concepts": { "site-search": 3, "search-suggestions": 3, "faceted-filters": 3, "performance": 1, "database-load": 1 }
+			"features": ["WP_Query and get_terms() answered by Meilisearch", "Search field with suggestions as you type", "Filterable listings in blocks or PHP", "Posts near a point or inside a map area, nearest first", "Needs a Meilisearch server"],
+			"concepts": { "site-search": 3, "search-suggestions": 3, "faceted-filters": 3, "geo-search": 3, "performance": 1, "database-load": 1 }
 		},
 		{
 			"name": "debugbar", "title": "Debugbar", "repo": "debugbar", "category": "tooling", "included": false, "standalone": false, "dev": true,
