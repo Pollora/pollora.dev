@@ -193,6 +193,8 @@ test('searching the site is MeiliScout, being found on Google is not', () => {
 		'autocomplete on the search field',
 		'filtres à facettes sur mes articles',
 		'améliorer la recherche interne du site',
+		'store locator: show the nearest shops first',
+		'trouver les agences autour de moi sur une carte',
 	]) {
 		assert.equal(find(request)[0]?.entry.name, 'meiliscout', request);
 	}
