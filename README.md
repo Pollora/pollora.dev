@@ -14,7 +14,7 @@ This repository is the source of [pollora.dev](https://pollora.dev), the website
 
 ## Development
 
-Requirements: Node.js 22.12+ (the floor Astro 6 requires) and npm.
+Requirements: Node.js 22.23.4+ (the floor Astro 7 requires) and npm.
 
 ```bash
 npm install
