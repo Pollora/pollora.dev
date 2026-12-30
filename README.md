@@ -8,7 +8,7 @@
   <a href="https://pollora.dev"><img src="https://img.shields.io/website?url=https%3A%2F%2Fpollora.dev&label=pollora.dev" alt="pollora.dev"></a>
 </p>
 
-This repository is the source of [pollora.dev](https://pollora.dev), the website and documentation of Pollora, the Laravel framework for WordPress. It holds the home page, the documentation pages, the release notes and the press kit. It is built with [Astro](https://astro.build) 6, [Starlight](https://starlight.astro.build) and Tailwind CSS v4, and deployed on Vercel from `main`.
+This repository is the source of [pollora.dev](https://pollora.dev), the website and documentation of Pollora, the Laravel framework for WordPress. It holds the home page, the documentation pages, the release notes and the press kit. It is built with [Astro](https://astro.build) 7, [Starlight](https://starlight.astro.build) and Tailwind CSS v4, and deployed on Vercel from `main`.
 
 > Every push to `main` deploys production. Work on a branch and open a pull request.
 
