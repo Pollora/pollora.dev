@@ -6,6 +6,8 @@ date: 2026-12-14
 category: announcement
 ---
 
+> **Update, 31 December 2026: Comb 0.4.0 also tidies the administration.** Six new modules gather the notices plugins print into one place, calm the lists and the dashboard, set useful Screen Options, polish the look and add a colour scheme, and the `menu` module now gives the side menu fewer entries. This article is about the cleanup, where Comb started, and everything it says still holds, with one exception to the rule on the defaults below: the colour scheme is on by default, because changing the look is its whole point. The other new modules wait for you to turn them on. See the [release notes](https://github.com/Pollora/comb/releases/tag/v0.4.0) and the [documentation](/advanced/comb/).
+
 WordPress 7.2 added a `/random/` URL to every site, which sends the visitor to a post picked at random. Nothing to enable: it came with the update. It can charm on a blog with years of archives. On most of the sites we build, nobody asked for it.
 
 Turning it off made us look at everything else WordPress switches on by default, and at the cleanup snippets we had been copying from project to project. [Comb](https://github.com/Pollora/comb) is the result: one package for a classic WordPress, Bedrock or Pollora, with nothing to activate.
