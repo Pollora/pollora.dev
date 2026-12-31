@@ -202,3 +202,37 @@ test('searching the site is MeiliScout, being found on Google is not', () => {
 		assert.ok(!find(request).some((m) => m.entry.name === 'meiliscout'), request);
 	}
 });
+
+test('the administration side of Comb: a cluttered admin is Comb', () => {
+	for (const request of [
+		'my admin dashboard is cluttered',
+		'too many notices in the admin',
+		'the sidebar menu is too long',
+		'change the admin color scheme',
+		'colour scheme for wp-admin',
+		'screen options hidden by default',
+		'simplify the admin for my clients',
+		'tidy up the WordPress admin',
+		'le tableau de bord WordPress est encombré',
+		'trop de notifications dans l\'administration',
+		'menu latéral trop long',
+	]) {
+		assert.equal(find(request)[0]?.entry.name, 'comb', request);
+	}
+});
+
+test('administration words do not take a request away from the package it is about', () => {
+	const expected = {
+		'hide wp-admin': 'portcullis',
+		'security dashboard': 'hornet',
+		'get notifications when my site is hacked': 'hornet',
+		'restrict editors in the admin': 'roles',
+		'admin columns on my post type': 'entity',
+		'debug bar in admin': 'debugbar',
+		'woocommerce admin': 'woocommerce',
+		'settings page for my theme': 'metabox',
+	};
+	for (const [request, name] of Object.entries(expected)) {
+		assert.equal(find(request)[0]?.entry.name, name, request);
+	}
+});
