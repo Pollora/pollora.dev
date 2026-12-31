@@ -1,7 +1,7 @@
 ---
 title: "Comb 0.4.0: a WordPress admin your editors can read"
 description: "Comb now tidies the administration too: notices in one drawer, a shorter menu, lists that read like lists, a useful dashboard and a colour scheme. What each module does, what is on by default, and how to turn on only what you need."
-metaDescription: "Comb 0.4.0 tidies the WordPress administration: notices in one drawer, a shorter menu, calmer lists, dashboard widgets and a colour scheme. Only the colour scheme is on by default."
+metaDescription: "Comb 0.4.0 tidies the WordPress admin: notices in one drawer, a shorter menu, calmer lists and a dashboard. Only the colour scheme is on by default."
 date: 2026-12-31
 category: announcement
 ---
